@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+from __future__ import annotations
+
 import numbers
+from typing import Any
 
 from easyscience import Parameter
 from easyscience import global_object
@@ -13,9 +16,11 @@ THICKNESS_INFINITESIMAL = 1e-5
 
 class SampleProperties(ModelBase):
     """
-    A [`SampleProperties`][.] object represents the macroscopic physical properties of a sample to be modelled. Together with a
-    [`Lattice`][...lattice.Lattice] object, which describes the atomic structure of the sample, this object defines the model
-    of the sample.
+    A [`SampleProperties`][.] object represents the macroscopic, and other non-[`Lattice`][...lattice.Lattice],
+    physical properties of a sample to be modelled.
+
+    Together with a [`Lattice`][...lattice.Lattice] object, which describes the
+    _atomic_ structure of the sample, this object **defines** the model of the sample.
     """
 
     def __init__(
@@ -81,12 +86,12 @@ class SampleProperties(ModelBase):
         Parameters
         ----------
         value : int | float
-            A positive number, in Kelvin.
+            A positive number. The unit is assumed to be Kelvin.
 
         Returns
         -------
         Parameter
-            The [`Parameter`][easyscience.variable.Parameter] holding the temperature of the sample, in Kelvin.
+            The [`Parameter`][easyscience.variable.Parameter] holding the temperature of the sample.
 
         Raises
         ------
@@ -104,17 +109,17 @@ class SampleProperties(ModelBase):
 
     @property
     def sample_thickness(self) -> Parameter:
-        """The thickness of the sample.
+        """The thickness of the sample in the optical axis / neutron-ray path.
 
         Parameters
         ----------
         value : int | float
-            A positive number, in centimeters.
+            A positive number. The unit is assumed to be centimeters.
 
         Returns
         -------
         Parameter
-            The [`Parameter`][easyscience.variable.Parameter] holding the thickness of the sample, in centimeters.
+            The [`Parameter`][easyscience.variable.Parameter] holding the thickness of the sample.
 
         Raises
         ------
@@ -130,6 +135,73 @@ class SampleProperties(ModelBase):
         self._validate_thickness(value)
         self._sample_thickness.value = value
 
+    @property
+    def unique_name(self) -> str:
+        """
+        The unique identifier of the SampleProperties object.
+
+        Parameters
+        ----------
+        value : str
+            The new unique name for the [SampleProperties][..] object.
+
+        Returns
+        -------
+        str
+            The current unique name of the [SampleProperties][..].
+
+        Raises
+        ------
+        TypeError
+            If ``value`` is not a string.
+        ValueError
+            If the new unique name is already in use.
+
+        Notes
+        -----
+        Setting a new unique name does not free up the old name.
+        """
+        return super().unique_name
+
+    @unique_name.setter
+    # Setters have no docstrings. They should be written in the getter docstring instead.
+    def unique_name(self, value: str):
+        super(SampleProperties, type(self)).unique_name.fset(self, value)
+
+    @property
+    def display_name(self) -> str:
+        """
+        The pretty display name of the SampleProperties object.
+
+        This name is used when the object is displayed in user interfaces and reports.
+
+        Parameters
+        ----------
+        value : str | None
+            The new display name for the [SampleProperties][..] object.
+
+        Returns
+        -------
+        str
+            The current display name of the [SampleProperties][..].
+
+        Raises
+        ------
+        TypeError
+            If ``value`` is not a string or ``None``.
+
+        Notes
+        -----
+        If it has not been set, the [unique name][..unique_name] of the [SampleProperties][..] object
+        will be used as its display name.
+        """
+        return super().display_name
+
+    @display_name.setter
+    # Setters have no docstrings. They should be written in the getter docstring instead.
+    def display_name(self, value: str):
+        super(SampleProperties, type(self)).display_name.fset(self, value)
+
     def _validate_temperature(self, value: numbers.Real):
         if not isinstance(value, numbers.Real):
             raise TypeError('"temperature" must be a numeric value')
@@ -141,3 +213,75 @@ class SampleProperties(ModelBase):
             raise TypeError('"sample_thickness" must be a numeric value')
         if value <= THICKNESS_INFINITESIMAL:
             raise ValueError('"sample_thickness" must be positive')
+
+    def __repr__(self):
+        """Return a string representation of the SampleProperties object.
+
+        Returns
+        -------
+        str
+            A human-readable summary including the unique name and display name.
+        """
+        return (
+            f"SampleProperties: '{self.display_name}' with temperature={self.temperature} and "
+            f"sample_thickness={self.sample_thickness}"
+        )
+
+    def to_dict(self, skip: list[str] | None = None) -> dict[str, Any]:
+        """Convert the SampleProperties object to a dictionary representation.
+
+        Used for saving the [SampleProperties][..] to file.
+
+        Parameters
+        ----------
+        skip : list[str] | None
+            A list of attribute names to exclude from the output dictionary.
+
+        Returns
+        -------
+        dict[str, Any]
+            A dictionary representation of the [SampleProperties][..] object.
+
+        Notes
+        -----
+        A [unique_name][..unique_name] that was generated automatically is not
+        written to the dictionary; only an explicitly supplied one is, so that a
+        deserialized object gets a fresh name instead of clashing with an existing one.
+        Likewise [display_name][..display_name] is omitted when it has not been set.
+        """
+        return super().to_dict(skip=skip)
+
+    @classmethod
+    def from_dict(cls, obj_dict: dict[str, Any]) -> SampleProperties:
+        """Recreate the SampleProperties object from its dictionary representation created with the [to_dict][to_dict] method.
+
+        Parameters
+        ----------
+        obj_dict : dict
+            A dictionary representation of the [SampleProperties][..] object.
+
+        Returns
+        -------
+        SampleProperties
+            An instance of the [SampleProperties][..] object recreated from the dictionary.
+
+        Raises
+        ------
+        ValueError
+            If the dictionary does not represent a serialized [SampleProperties][..] object.
+        """
+        return super().from_dict(obj_dict)
+
+    def __copy__(self) -> SampleProperties:
+        """Create a deep copy of the SampleProperties object.
+
+        Notes
+        -----
+        This uses the [to_dict][to_dict] and [from_dict][from_dict] methods to create the deep copy.
+
+        Returns
+        -------
+        SampleProperties
+            A deep copy of the SampleProperties object.
+        """
+        return super().__copy__()
