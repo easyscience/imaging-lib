@@ -225,7 +225,7 @@ class SampleProperties(ModelBase):
         """
         return (
             f"SampleProperties: '{self.display_name}' with temperature={self.temperature} and "
-            f"sample_thickness={self.sample_thickness}"
+            f'sample_thickness={self.sample_thickness}'
         )
 
     def to_dict(self, skip: list[str] | None = None) -> dict[str, Any]:
