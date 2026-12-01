@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 import numbers
+from typing import TYPE_CHECKING
 from typing import Any
 
 from easyscience import global_object
@@ -12,6 +13,9 @@ from easyscience.base_classes import ModelBase
 from easyscience.variable import Parameter
 
 from .atoms import Atoms
+
+if TYPE_CHECKING:
+    from easyscience.variable.descriptor_base import DescriptorBase
 
 DEBYE_INFINITESIMAL = 1e-9
 
@@ -381,6 +385,74 @@ class AtomSite(ModelBase):
         param = Parameter(value=fract_value, min=0.0, max=1.0, fixed=True, unique_name=unique_name)
         param._default_unique_name = True  # This gets set to False by the super init
         return param
+
+    def get_all_variables(self) -> list[DescriptorBase]:
+        """
+        Get all ``Descriptors`` and ``Parameters`` in the ``AtomSite`` object.
+
+
+        Notes
+        -----
+        Fittable [`Parameters`][easyscience.Parameter] is a subset of
+        [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] and are hence also included in the list.
+
+
+        Returns
+        -------
+        list[DescriptorBase]
+            A list of all [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] contained in the
+            [`AtomSite`][..] object.
+        """
+        # Override to skip evaluating spacegroup property on call.
+        vars = []
+        for attr_name in dir(self):
+            if attr_name.startswith('spacegroup'):
+                continue
+            attr = getattr(self, attr_name)
+            if isinstance(attr, DescriptorBase):
+                vars.append(attr)
+            elif hasattr(attr, 'get_all_variables'):
+                vars += attr.get_all_variables()
+        return vars
+
+    def get_all_parameters(self) -> list[Parameter]:
+        """
+        Get **all** ``Parameters`` in the ``AtomSite`` object.
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_all_parameters()
+
+    def get_fittable_parameters(self) -> list[Parameter]:
+        """
+        Get all fittable ``Parameters`` in the ``AtomSite`` object.
+
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all fittable [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_fittable_parameters()
+
+    def get_free_parameters(self) -> list[Parameter]:
+        """
+        Get all **free** ``Parameters`` in the ``AtomSite`` object.
+
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all free [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_free_parameters()
 
     def __repr__(self):
         """Return a string representation of the AtomSite.

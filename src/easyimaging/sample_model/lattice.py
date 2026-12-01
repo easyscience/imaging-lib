@@ -696,7 +696,7 @@ class Lattice(ModelBase):
         """
         Get all fittable ``Parameters`` in the lattice object.
 
-        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes dependent
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
         [`Parameters`][easyscience.Parameter].
 
         Returns
@@ -710,7 +710,7 @@ class Lattice(ModelBase):
         """
         Get all **free** ``Parameters`` in the lattice object.
 
-        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently fixed
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
         [`Parameters`][easyscience.Parameter].
 
         Returns
