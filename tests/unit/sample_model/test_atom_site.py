@@ -115,10 +115,13 @@ class TestAtomSite:
             (2.5, ValueError, r'must be between -1\.0 and 2\.0'),
             (-1.5, ValueError, r'must be between -1\.0 and 2\.0'),
             (float('nan'), ValueError, r'must be between -1\.0 and 2\.0'),
+            (float('inf'), ValueError, r'must be between -1\.0 and 2\.0'),
+            (float('-inf'), ValueError, r'must be between -1\.0 and 2\.0'),
             ('0.5', TypeError, 'must be a numeric value'),
             (True, TypeError, 'must be a numeric value'),
+            (np.True_, TypeError, 'must be a numeric value'),
         ],
-        ids=['above_range', 'below_range', 'nan', 'wrong_type', 'bool'],
+        ids=['above_range', 'below_range', 'nan', 'inf', 'minus_inf', 'wrong_type', 'bool', 'numpy_bool'],
     )
     def test_init_invalid_fract_value(self, axis, invalid_value, error, message):
         # When
@@ -129,7 +132,11 @@ class TestAtomSite:
             AtomSite(**kwargs)
 
     @pytest.mark.parametrize('axis', ['a', 'b', 'c'], ids=['a', 'b', 'c'])
-    @pytest.mark.parametrize('value, expected', [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0)], ids=['one', 'negative', 'minus_one'])
+    @pytest.mark.parametrize(
+        'value, expected',
+        [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0), (1.25, 0.25), (2.0, 0.0)],
+        ids=['one', 'negative', 'minus_one', 'above_one', 'two'],
+    )
     def test_init_wraps_fract_value(self, axis, value, expected):
         # When
         kwargs = {'atom': Atoms.Fe, 'fract_a': 0.0, 'fract_b': 0.0, 'fract_c': 0.0, 'debye_temperature': 1.0}
@@ -142,12 +149,16 @@ class TestAtomSite:
     @pytest.mark.parametrize(
         'invalid_value, error, message',
         [
-            (-1.0, ValueError, 'must be positive'),
-            (0.0, ValueError, 'must be positive'),
-            ('cold', TypeError, 'must be a numeric value'),
-            (True, TypeError, 'value=True must be a number'),
+            (-1.0, ValueError, '"debye_temperature" must be positive'),
+            (0.0, ValueError, '"debye_temperature" must be positive'),
+            (float('nan'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('-inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            ('cold', TypeError, '"debye_temperature" must be a numeric value'),
+            (False, TypeError, '"debye_temperature" must be a numeric value'),
+            (np.False_, TypeError, '"debye_temperature" must be a numeric value'),
         ],
-        ids=['negative', 'zero', 'wrong_type', 'bool'],
+        ids=['negative', 'zero', 'nan', 'inf', 'minus_inf', 'wrong_type', 'bool', 'numpy_bool'],
     )
     def test_init_invalid_debye_temperature(self, invalid_value, error, message):
         # When Then Expect
@@ -245,7 +256,11 @@ class TestAtomSite:
         assert getattr(site, attribute).value == 0.75
 
     @pytest.mark.parametrize('attribute', ['fract_a', 'fract_b', 'fract_c'])
-    @pytest.mark.parametrize('value, expected', [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0)], ids=['one', 'negative', 'minus_one'])
+    @pytest.mark.parametrize(
+        'value, expected',
+        [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0), (1.25, 0.25), (2.0, 0.0)],
+        ids=['one', 'negative', 'minus_one', 'above_one', 'two'],
+    )
     def test_fract_setter_wraps_value(self, atom_site, attribute, value, expected):
         # When
         site = atom_site
@@ -282,12 +297,22 @@ class TestAtomSite:
         # Expect
         assert site.debye_temperature.value == 400.0
 
-    @pytest.mark.parametrize('invalid_value', [-10.0, 0.0], ids=['negative', 'zero'])
-    def test_debye_temperature_setter_invalid_leaves_value_unchanged(self, atom_site, invalid_value):
+    @pytest.mark.parametrize(
+        'invalid_value, error, message',
+        [
+            (-10.0, ValueError, '"debye_temperature" must be positive and finite'),
+            (0.0, ValueError, '"debye_temperature" must be positive and finite'),
+            (float('nan'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            (True, TypeError, '"debye_temperature" must be a numeric value'),
+        ],
+        ids=['negative', 'zero', 'nan', 'inf', 'bool'],
+    )
+    def test_debye_temperature_setter_invalid_leaves_value_unchanged(self, atom_site, invalid_value, error, message):
         # When
         site = atom_site
         # Then Expect
-        with pytest.raises(ValueError, match='must be positive'):
+        with pytest.raises(error, match=message):
             site.debye_temperature = invalid_value
         assert site.debye_temperature.value == 250.0
 

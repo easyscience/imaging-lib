@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import math
 import numbers
+import warnings
 from collections.abc import Sequence
 from math import cos
 from math import sin
@@ -16,9 +18,14 @@ from easyscience import global_object
 from easyscience.base_classes import EasyList
 from easyscience.base_classes import ModelBase
 from easyscience.variable.descriptor_base import DescriptorBase
+from spglib.error import SpglibError
 
 from .atom_site import AtomSite
 from .lattice_viewer import plot_lattice
+
+
+class LatticeWarning(UserWarning):
+    pass
 
 
 class LatticeError(ValueError):
@@ -620,24 +627,30 @@ class Lattice(ModelBase):
         This method shifts the fractional coordinates of all [AtomSite][..AtomSite] objects in the [Lattice][.] by a fixed
         origin shift determined by the spacegroup, to position them at their standardized positions.
         """
-        with global_object.log.at_level('ERROR'):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', category=LatticeWarning)
             spacegroup_dataset = self._validate_lattice()
         origin_shift = spacegroup_dataset.origin_shift
+        if not origin_shift.any():
+            return  # No origin shift needed, positions are already standardized
+        fractional_coordinates = np.array(['fract_a', 'fract_b', 'fract_c'])
+        reduced_coordinates = fractional_coordinates[origin_shift != 0]
+        reduced_origin_shifts = origin_shift[origin_shift != 0]
+        # Check if any atom site has dependent parameters that would prevent standardization
         for atom_site in self.atom_sites:
-            # The atom_site fract setters wrap around the unit cell
-            for i, fract in enumerate(['fract_a', 'fract_b', 'fract_c']):
+            for fract in reduced_coordinates:
                 param = getattr(atom_site, fract)
-                fixed = param.fixed
-                try:
-                    param.fixed = False
-                except AttributeError:
-                    raise RuntimeError(
-                        f'Cannot standardize `{fract}` coordinate of {atom_site.display_name} since it is a '
-                        'dependent parameter. Please make it independent with the `make_independent` method '
+                if not param.independent:
+                    raise LatticeError(
+                        f'Cannot standardize lattice due to the `{fract}` coordinate of {atom_site.display_name} since it is a'
+                        ' dependent parameter. Please make it independent with the `make_independent` method '
                         'and try again.'
                     )
-                setattr(atom_site, fract, param.value + origin_shift[i])
-                param.fixed = fixed
+        for atom_site in self.atom_sites:
+            # The atom_site fract setters wrap around the unit cell
+            for i, fract in enumerate(reduced_coordinates):
+                param = getattr(atom_site, fract)
+                setattr(atom_site, fract, param.value + reduced_origin_shifts[i])
 
     def get_all_variables(self) -> list[DescriptorBase]:
         """
@@ -792,15 +805,15 @@ class Lattice(ModelBase):
         return plot_lattice(self)
 
     def _validate_length(self, value: numbers.Real, axis: str):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'Lattice length_{axis} must be a numeric value. Got {type(value).__name__}')
-        if not (value > INFINITESIMAL):
-            raise ValueError(f'Lattice length_{axis} must be positive and non-zero.')
+        if not (value > INFINITESIMAL) or not math.isfinite(value):
+            raise ValueError(f'Lattice length_{axis} must be positive and finite.')
 
     def _validate_angle(self, value: numbers.Real, name: str):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'Lattice angle {name} must be a numeric value. Got {type(value).__name__}')
-        if not (INFINITESIMAL < value < 180 - INFINITESIMAL):
+        if not (INFINITESIMAL < value < 180 - INFINITESIMAL):  # Also takes care of NaNs and Infs
             raise ValueError(f'Lattice angle {name} must be between 0 and 180 degrees.')
 
     def _create_length_parameter(self, length_value: numbers.Real, axis: str) -> Parameter:
@@ -830,16 +843,23 @@ class Lattice(ModelBase):
         identifying_labels = [
             site.atom.enum_id + site.debye_temperature.full_value.to(unit='K').value for site in self.atom_sites
         ]
-        spacegroup_dataset = spglib.spg.get_symmetry_dataset([self.lattice_vectors, positions, identifying_labels])
-        if spacegroup_dataset is None:
-            raise LatticeError('Invalid lattice structure. Check your lattice parameters and angles.')
+        try:
+            spacegroup_dataset = spglib.spg.get_symmetry_dataset([self.lattice_vectors, positions, identifying_labels])
+            if spacegroup_dataset is None:  # Remove when we can enforce spglib >= 3.0
+                raise SpglibError(spglib.error.get_error_message())
+        except SpglibError as e:
+            raise LatticeError(
+                'Invalid lattice structure. Check your lattice parameters, angles and atom sites.\n'
+                'More information may be provided by the spglib error message above.'
+            ) from e
         sorted_positions = np.sort(np.array(positions), axis=0)
         sorted_std_positions = np.sort(spacegroup_dataset.std_positions, axis=0)
         if not np.allclose(sorted_positions, sorted_std_positions):
-            global_object.log.warning(
-                'Warning: Atom site positions do not match the standardized positions for this '
+            warnings.warn(
+                'Atom site positions do not match the standardized positions for this '
                 "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
-                'The atom site positions can be standardized with the `standardize_positions` method.'
+                'The atom site positions can be standardized with the `standardize_positions` method.',
+                LatticeWarning,
             )
         return spacegroup_dataset
 

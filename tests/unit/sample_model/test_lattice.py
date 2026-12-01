@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+import warnings
+
 import numpy as np
 import pytest
 from easyscience import global_object
@@ -11,6 +13,7 @@ from easyimaging.sample_model.atoms import Atoms
 from easyimaging.sample_model.lattice import INFINITESIMAL
 from easyimaging.sample_model.lattice import Lattice
 from easyimaging.sample_model.lattice import LatticeError
+from easyimaging.sample_model.lattice import LatticeWarning
 
 
 class TestLattice:
@@ -31,9 +34,18 @@ class TestLattice:
             beta=85.0,
             gamma=95.0,
             atom_sites=atom_sites,
-            unique_name='test_lattice',
+            unique_name=global_object.generate_unique_name('test_lattice'),
             display_name='Test Lattice',
         )
+
+    @pytest.fixture
+    def non_standard_hcp_lattice(self):
+        # A valid HCP structure, but with an origin that differs from the standard setting of space group P6_3/mmc
+        atom_sites = [
+            AtomSite(atom=Atoms.Mg, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0),
+            AtomSite(atom=Atoms.Mg, fract_a=2 / 3, fract_b=1 / 3, fract_c=0.5, debye_temperature=300.0),
+        ]
+        return Lattice.hexagonal(length_a=3.21, length_c=5.21, atom_sites=atom_sites)
 
     def test_init_valid(self, lattice, atom_sites):
         # When Then Expect
@@ -43,7 +55,7 @@ class TestLattice:
         assert lattice.alpha.value == 80.0
         assert lattice.beta.value == 85.0
         assert lattice.gamma.value == 95.0
-        assert lattice.unique_name == 'test_lattice'
+        assert lattice.unique_name.startswith('test_lattice')
         assert lattice.display_name == 'Test Lattice'
         assert len(lattice.atom_sites) == 2
         assert lattice.atom_sites[0] is atom_sites[0]
@@ -101,16 +113,27 @@ class TestLattice:
 
     @pytest.mark.parametrize(
         'length_a, length_b, length_c, invalid_axis',
-        [(0.0, 1.0, 1.0, 'a'), (1.0, 0.0, 1.0, 'b'), (1.0, 1.0, -1.0, 'c')],
-        ids=['a', 'b', 'c'],
+        [
+            (0.0, 1.0, 1.0, 'a'),
+            (1.0, 0.0, 1.0, 'b'),
+            (1.0, 1.0, -1.0, 'c'),
+            (float('nan'), 1.0, 1.0, 'a'),
+            (1.0, float('inf'), 1.0, 'b'),
+            (1.0, 1.0, float('-inf'), 'c'),
+        ],
+        ids=['a', 'b', 'c', 'a_nan', 'b_inf', 'c_minus_inf'],
     )
     def test_init_invalid_lengths(self, length_a, length_b, length_c, invalid_axis):
         # When Then Expect
-        with pytest.raises(ValueError, match=f'Lattice length_{invalid_axis} must be positive and non-zero.'):
+        with pytest.raises(ValueError, match=f'Lattice length_{invalid_axis} must be positive and finite.'):
             Lattice(length_a=length_a, length_b=length_b, length_c=length_c)
 
     @pytest.mark.parametrize('axis', ['a', 'b', 'c'])
-    @pytest.mark.parametrize('invalid_value', ['1.0', None, [1.0]], ids=['string', 'none', 'list'])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        ['1.0', None, [1.0], True, np.True_],
+        ids=['string', 'none', 'list', 'bool', 'numpy_bool'],
+    )
     def test_init_invalid_length_type(self, axis, invalid_value):
         # When
         kwargs = dict(length_a=1.0, length_b=1.0, length_c=1.0)
@@ -121,8 +144,16 @@ class TestLattice:
 
     @pytest.mark.parametrize(
         'alpha, beta, gamma, invalid_name',
-        [(0.0, 90.0, 90.0, 'alpha'), (180.0, 90.0, 90.0, 'alpha'), (90.0, -10.0, 90.0, 'beta'), (90.0, 90.0, 200.0, 'gamma')],
-        ids=['alpha_low', 'alpha_high', 'beta', 'gamma'],
+        [
+            (0.0, 90.0, 90.0, 'alpha'),
+            (180.0, 90.0, 90.0, 'alpha'),
+            (90.0, -10.0, 90.0, 'beta'),
+            (90.0, 90.0, 200.0, 'gamma'),
+            (float('nan'), 90.0, 90.0, 'alpha'),
+            (90.0, float('inf'), 90.0, 'beta'),
+            (90.0, 90.0, float('-inf'), 'gamma'),
+        ],
+        ids=['alpha_low', 'alpha_high', 'beta', 'gamma', 'alpha_nan', 'beta_inf', 'gamma_minus_inf'],
     )
     def test_init_invalid_angles(self, alpha, beta, gamma, invalid_name):
         # When Then Expect
@@ -130,7 +161,11 @@ class TestLattice:
             Lattice(length_a=1.0, length_b=1.0, length_c=1.0, alpha=alpha, beta=beta, gamma=gamma)
 
     @pytest.mark.parametrize('name', ['alpha', 'beta', 'gamma'])
-    @pytest.mark.parametrize('invalid_value', ['90.0', None, [90.0]], ids=['string', 'none', 'list'])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        ['90.0', None, [90.0], False, np.False_],
+        ids=['string', 'none', 'list', 'bool', 'numpy_bool'],
+    )
     def test_init_invalid_angle_type(self, name, invalid_value):
         # When
         kwargs = dict(length_a=1.0, length_b=1.0, length_c=1.0, alpha=90.0, beta=90.0, gamma=90.0)
@@ -204,15 +239,17 @@ class TestLattice:
         assert len(lattice.atom_sites) == 1
         assert lattice.spacegroup == ('Pm-3m', 221)
 
-    def test_cubic_invalid_length_value(self):
+    @pytest.mark.parametrize('invalid_value', [0.0, float('nan'), float('inf')], ids=['zero', 'nan', 'inf'])
+    def test_cubic_invalid_length_value(self, invalid_value):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
-            Lattice.cubic(length_a=0.0)
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
+            Lattice.cubic(length_a=invalid_value)
 
-    def test_cubic_invalid_length_type(self):
+    @pytest.mark.parametrize('invalid_value', ['3.0', True], ids=['string', 'bool'])
+    def test_cubic_invalid_length_type(self, invalid_value):
         # When Then Expect
         with pytest.raises(TypeError, match='Lattice length_a must be a numeric value'):
-            Lattice.cubic(length_a='3.0')
+            Lattice.cubic(length_a=invalid_value)
 
     def test_hexagonal_valid(self):
         # When
@@ -243,10 +280,11 @@ class TestLattice:
         assert lattice.length_b.value == 6.0
         assert lattice.length_c.value == 5.0
 
-    def test_hexagonal_invalid_length_value(self):
+    @pytest.mark.parametrize('invalid_value', [0.0, float('nan'), float('inf')], ids=['zero', 'nan', 'inf'])
+    def test_hexagonal_invalid_length_value(self, invalid_value):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_c must be positive and non-zero.'):
-            Lattice.hexagonal(length_a=1.0, length_c=0.0)
+        with pytest.raises(ValueError, match='Lattice length_c must be positive and finite.'):
+            Lattice.hexagonal(length_a=1.0, length_c=invalid_value)
 
     @pytest.mark.parametrize('axis', ['a', 'c'])
     def test_hexagonal_invalid_length_type(self, axis):
@@ -265,16 +303,26 @@ class TestLattice:
         # Expect
         assert getattr(lattice, attribute).value == 9.0
 
-    @pytest.mark.parametrize('invalid_value', [0.0, -1.0])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        [0.0, -1.0, float('nan'), float('inf'), float('-inf')],
+        ids=['zero', 'negative', 'nan', 'inf', 'minus_inf'],
+    )
     @pytest.mark.parametrize('attribute', ['length_a', 'length_b', 'length_c'])
     def test_length_setter_invalid(self, lattice, attribute, invalid_value):
         # When
         axis = attribute[-1]
+        original_value = getattr(lattice, attribute).value
         # Then Expect
-        with pytest.raises(ValueError, match=f'Lattice length_{axis} must be positive and non-zero.'):
+        with pytest.raises(ValueError, match=f'Lattice length_{axis} must be positive and finite.'):
             setattr(lattice, attribute, invalid_value)
+        assert getattr(lattice, attribute).value == original_value
 
-    @pytest.mark.parametrize('invalid_value', ['9.0', None, [9.0]], ids=['string', 'none', 'list'])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        ['9.0', None, [9.0], True, np.True_],
+        ids=['string', 'none', 'list', 'bool', 'numpy_bool'],
+    )
     @pytest.mark.parametrize('attribute', ['length_a', 'length_b', 'length_c'])
     def test_length_setter_invalid_type(self, lattice, attribute, invalid_value):
         # When
@@ -292,14 +340,22 @@ class TestLattice:
         assert getattr(lattice, attribute).value == 100.0
 
     @pytest.mark.parametrize('attribute', ['alpha', 'beta', 'gamma'])
-    @pytest.mark.parametrize('invalid_value', [0.0, 180.0, 250.0])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        [0.0, 180.0, 250.0, float('nan'), float('inf'), float('-inf')],
+        ids=['zero', '180', '250', 'nan', 'inf', 'minus_inf'],
+    )
     def test_angle_setter_invalid(self, lattice, attribute, invalid_value):
         # When Then Expect
         with pytest.raises(ValueError, match=f'Lattice angle {attribute} must be between 0 and 180 degrees.'):
             setattr(lattice, attribute, invalid_value)
 
     @pytest.mark.parametrize('attribute', ['alpha', 'beta', 'gamma'])
-    @pytest.mark.parametrize('invalid_value', ['100.0', None, [100.0]], ids=['string', 'none', 'list'])
+    @pytest.mark.parametrize(
+        'invalid_value',
+        ['100.0', None, [100.0], False, np.True_],
+        ids=['string', 'none', 'list', 'bool', 'numpy_bool'],
+    )
     def test_angle_setter_invalid_type(self, lattice, attribute, invalid_value):
         # When Then Expect
         with pytest.raises(TypeError, match=f'Lattice angle {attribute} must be a numeric value'):
@@ -375,6 +431,163 @@ class TestLattice:
         with pytest.raises(LatticeError, match='Lattice must have at least one atom site to be a valid crystal structure.'):
             lattice.spacegroup
 
+    # NCrystal sets `spglib.error.OLD_ERROR_HANDLING = False` globally the first time it builds a material. With the old
+    # handling spglib returns None on failure, with the new handling it raises. Test both scenarios.
+    @pytest.mark.parametrize('old_error_handling', [True, False], ids=['spglib_returns_none', 'spglib_raises'])
+    @pytest.mark.parametrize(
+        'method',
+        [
+            lambda lattice: lattice.spacegroup,
+            lambda lattice: lattice.standardize_positions(),
+            lambda lattice: lattice.display(),
+        ],  # The three methods which uses _validate_lattice, tested through the public API.
+        ids=['spacegroup', 'standardize_positions', 'display'],
+    )
+    def test_overlapping_atom_sites_raises(self, method, old_error_handling, monkeypatch):
+        # When
+        monkeypatch.setattr('spglib.error.OLD_ERROR_HANDLING', old_error_handling)
+        atom_sites = [
+            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0),
+            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0),
+        ]
+        lattice = Lattice.cubic(length_a=3.0, atom_sites=atom_sites)
+        # Then Expect
+        with pytest.raises(LatticeError, match='Invalid lattice structure'):  # spglib cannot determine the symmetry
+            method(lattice)
+
+    @pytest.mark.parametrize(
+        'method',
+        [
+            lambda lattice: lattice.spacegroup,
+            lambda lattice: lattice.standardize_positions(),
+            lambda lattice: lattice.display(),
+        ],  # The three methods which uses _validate_lattice, tested through the public API.
+        ids=['spacegroup', 'standardize_positions', 'display'],
+    )
+    def test_invalid_lattice_angles_raises(self, method):
+        # When
+        atom_sites = [
+            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0),
+            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.5, debye_temperature=300.0),
+        ]
+        lattice = Lattice(
+            length_a=3.0, length_b=3.0, length_c=3.0, alpha=120.0, beta=120.0, gamma=140.0, atom_sites=atom_sites
+        )
+        # Then Expect
+        with pytest.raises(LatticeError, match='Invalid lattice structure'):  # spglib cannot determine the symmetry
+            method(lattice)
+
+    def test_spacegroup_non_standardized_positions_warns(self, non_standard_hcp_lattice):
+        # When Then
+        with pytest.warns(LatticeWarning, match='do not match the standardized positions'):
+            spacegroup = non_standard_hcp_lattice.spacegroup
+        # Expect
+        assert spacegroup == ('P6_3/mmc', 194)
+
+    def test_display_non_standardized_positions_warns(self, non_standard_hcp_lattice):
+        # When Then
+        with pytest.warns(LatticeWarning, match='do not match the standardized positions'):
+            view = non_standard_hcp_lattice.display()
+        # Expect
+        assert view.page.count('"element": "Mg"') > 0  # The lattice is still displayed
+
+    def test_spacegroup_standardized_positions_does_not_warn(self, atom_sites):
+        # When
+        lattice = Lattice.cubic(length_a=3.0, atom_sites=atom_sites)
+        # Then Expect
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            lattice.spacegroup
+
+    def test_standardize_positions(self, non_standard_hcp_lattice):
+        # When
+        lattice = non_standard_hcp_lattice
+        # Then
+        lattice.standardize_positions()
+        spacegroup = lattice.spacegroup
+        # Expect
+        positions = sorted(
+            (round(site.fract_a.value, 6), round(site.fract_b.value, 6), round(site.fract_c.value, 6))
+            for site in lattice.atom_sites
+        )
+        assert positions == sorted([(round(1 / 3, 6), round(2 / 3, 6), 0.25), (round(2 / 3, 6), round(1 / 3, 6), 0.75)])
+        assert spacegroup == ('P6_3/mmc', 194)
+
+    def test_standardize_positions_does_not_warn(self, non_standard_hcp_lattice):
+        # When Then Expect
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            non_standard_hcp_lattice.standardize_positions()  # Fixing the positions should not warn about them
+
+    def test_standardize_positions_already_standard_is_unchanged(self, atom_sites):
+        # When
+        lattice = Lattice.cubic(length_a=3.0, atom_sites=atom_sites)
+        # Then
+        lattice.standardize_positions()
+        # Expect
+        assert [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites] == [
+            (0.0, 0.0, 0.0),
+            (0.5, 0.5, 0.5),
+        ]
+
+    def test_standardize_positions_dependent_parameter_raises(self, non_standard_hcp_lattice):
+        # When
+        lattice = non_standard_hcp_lattice
+        first_site, second_site = lattice.atom_sites
+        original_positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
+        # Then
+        # 'fract_c + 0.5' keeps the value at 0.5, so the structure (and its shift along c) is unchanged
+        second_site.fract_c.make_dependent_on('fract_c + 0.5', {'fract_c': first_site.fract_c})
+        with pytest.raises(
+            LatticeError, match='Cannot standardize lattice due to the `fract_c` coordinate of .* dependent parameter'
+        ):
+            lattice.standardize_positions()
+        # Expect
+        positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
+        assert positions == original_positions
+
+    def test_standardize_positions_dependent_parameter_not_shifted_dont_raise(self):
+        # When
+        # A valid HCP structure, whose origin only differs from the standard setting of P6_3/mmc in the ab-plane
+        first_site = AtomSite(atom=Atoms.Mg, fract_a=0.0, fract_b=0.0, fract_c=0.25, debye_temperature=300.0)
+        second_site = AtomSite(atom=Atoms.Mg, fract_a=1 / 3, fract_b=2 / 3, fract_c=0.75, debye_temperature=300.0)
+        lattice = Lattice.hexagonal(length_a=3.21, length_c=5.21, atom_sites=[first_site, second_site])
+        second_site.fract_c.make_dependent_on('fract_c + 0.5', {'fract_c': first_site.fract_c})
+        # Then
+        lattice.standardize_positions()
+        # Expect
+        positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
+        assert positions == [pytest.approx((1 / 3, 2 / 3, 0.25)), pytest.approx((2 / 3, 1 / 3, 0.75))]
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('P6_3/mmc', 194)
+        assert not second_site.fract_c.independent
+        first_site.fract_c = 0.2
+        assert second_site.fract_c.value == pytest.approx(0.7)  # The dependency still works
+
+    def test_standardize_positions_no_atom_sites_raises(self):
+        # When
+        lattice = Lattice.cubic(length_a=3.0)
+        # Then Expect
+        with pytest.raises(LatticeError, match='at least one atom site'):
+            lattice.standardize_positions()
+
+    def test_display(self, atom_sites):
+        # When
+        lattice = Lattice.cubic(length_a=3.0, atom_sites=atom_sites)
+        # Then
+        view = lattice.display()
+        # Expect
+        assert view._repr_html_().startswith('<iframe')
+        assert view.page.count('"element": "Fe"') == 9  # 8 corner atoms and 1 body-centre atom
+
+    def test_display_no_atom_sites_raises(self):
+        # When
+        lattice = Lattice.cubic(length_a=3.0)
+        # Then Expect
+        with pytest.raises(LatticeError, match='at least one atom site'):
+            lattice.display()
+
     def test_lattice_vectors_cubic(self):
         # When
         lattice = Lattice.cubic(length_a=3.0)
@@ -421,7 +634,7 @@ class TestLattice:
         dict_repr = lattice.to_dict()
         # Expect
         assert 'angle_lock' not in dict_repr
-        assert dict_repr['unique_name'] == 'test_lattice'
+        assert dict_repr['unique_name'] == lattice.unique_name
         assert dict_repr['display_name'] == 'Test Lattice'
         assert dict_repr['length_a']['value'] == 1.0
         assert dict_repr['gamma']['value'] == 95.0
@@ -454,7 +667,7 @@ class TestLattice:
         # Then
         new_lattice = Lattice.from_dict(dict_repr)
         # Expect
-        assert new_lattice.unique_name == 'test_lattice'
+        assert new_lattice.unique_name == lattice.unique_name
         assert new_lattice.display_name == 'Test Lattice'
         assert new_lattice.length_a.value == 1.0
         assert new_lattice.length_b.value == 2.0

@@ -50,8 +50,7 @@ class TestMeasurement:
         Otherwise, the figures consume a lot of memory and matplotlib complains.
         """
         yield
-        for fig in map(plt.figure, plt.get_fignums()):
-            plt.close(fig)
+        plt.close('all')
 
     @pytest.fixture
     def plot_setup(self, monkeypatch):
@@ -65,11 +64,7 @@ class TestMeasurement:
         # matplotlib.use('Agg')
         pp.backends['2d'] = 'matplotlib'
 
-        # Mock the notebook check to enable the plot.
-        def mock_is_notebook():
-            return True
-
-        monkeypatch.setattr('easyimaging.measurement.measurement._is_notebook', mock_is_notebook)
+        monkeypatch.setattr('easyimaging.measurement.measurement._is_notebook', lambda: True)
 
     @pytest.fixture
     def use_noninteractive_backend(self):

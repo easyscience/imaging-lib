@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import numbers
 from typing import Any
 
@@ -121,6 +122,7 @@ class AtomSite(ModelBase):
             fixed=True,
             unique_name=debye_name,
         )
+        self._debye_temperature._default_unique_name = True  # This gets set to False by the super init
 
     @property
     def atom(self) -> Atoms:
@@ -351,16 +353,16 @@ class AtomSite(ModelBase):
     def _validate_fract_value(self, value: numbers.Real, axis: str):
         if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'"fract_{axis}" must be a numeric value')
-        if not (-1.0 <= value <= 2.0):
+        if not (-1.0 <= value <= 2.0):  # Also takes care of NaNs and Infs
             raise ValueError(f'"fract_{axis}" must be between -1.0 and 2.0')
         wrapped_value = value % 1.0
         return 0.0 if wrapped_value == 1.0 else wrapped_value  # a tiny negative value rounds up to 1.0
 
     def _validate_debye_temperature(self, value: numbers.Real):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError('"debye_temperature" must be a numeric value')
-        if value <= DEBYE_INFINITESIMAL:
-            raise ValueError('"debye_temperature" must be positive')
+        if value <= DEBYE_INFINITESIMAL or not math.isfinite(value):
+            raise ValueError('"debye_temperature" must be positive and finite')
 
     def _validate_atom(self, value):
         if isinstance(value, str):

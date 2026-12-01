@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 import numbers
+import warnings
 from typing import Sequence
 
 import numpy as np
@@ -13,6 +14,8 @@ from easyimaging.utils.jupyter_notebook_utilities import _is_notebook
 
 from .calculators import NCrystalCalculator
 from .lattice import Lattice
+from .lattice import LatticeError
+from .lattice import LatticeWarning
 from .sample_properties import SampleProperties
 
 
@@ -142,16 +145,17 @@ class SampleModel(ModelBase):
         """
         return self.lattice.display()
 
-    def spectrum(self, wavelengths: np.ndarray | Sequence[numbers.Real] | sc.Variable) -> sc.DataArray:
+    def spectrum(self, wavelengths: numbers.Real | np.ndarray | Sequence[numbers.Real] | sc.Variable) -> sc.DataArray:
         """
         Calculate the spectrum of the sample for the given wavelengths.
 
         If the wavelengths are provided as a sc.Variable array, it must have units of length.<br>
-        If a np.ndarray or list/tuple of values is provided, the wavelengths will be assumed to be in units of Å.
+        If a single value, a np.ndarray or a list/tuple of values is provided, the wavelengths will be assumed to be in units
+        of Å.
 
         Parameters
         ----------
-        wavelengths : np.ndarray | Sequence[float | int] | sc.Variable
+        wavelengths : np.ndarray | Sequence[float | int] | sc.Variable | float | int
             The wavelengths at which to calculate the scattering intensity.
 
         Returns
@@ -166,16 +170,32 @@ class SampleModel(ModelBase):
                 internal_wavelengths = wavelengths.to(unit='angstrom').values
             except UnitError as e:
                 raise UnitError('"wavelengths" must have units of length') from e
-        elif isinstance(wavelengths, Sequence):
+        elif isinstance(wavelengths, Sequence) and not isinstance(wavelengths, str):
+            internal_wavelengths = np.array(wavelengths)
+        elif isinstance(wavelengths, numbers.Real) and not isinstance(wavelengths, bool):
             internal_wavelengths = np.array(wavelengths)
         else:
-            raise TypeError('wavelengths must be a np.ndarray, a sc.Variable array, or a Sequence of values')
-        if internal_wavelengths.ndim != 1:
-            raise ValueError('wavelengths must be a one-dimensional array')
+            raise TypeError('wavelengths must be a np.ndarray, a sc.Variable array, a Sequence of values, or a real number')
+        internal_wavelengths = np.atleast_1d(internal_wavelengths)
+        if internal_wavelengths.ndim > 1:
+            raise ValueError('wavelengths must be a one-dimensional array or a single value')
         if not np.isdtype(internal_wavelengths.dtype, ('real floating', 'integral')):
             raise TypeError('wavelengths must be of a numeric type')
+        if np.any(np.logical_not(np.isfinite(internal_wavelengths))):
+            raise ValueError('wavelengths must not contain NaN or infinite values')
         if np.any(internal_wavelengths <= 0):
             raise ValueError('wavelengths must be positive')
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            try:
+                self.lattice._validate_lattice()
+            except LatticeWarning:
+                raise LatticeError(
+                    'Atom site positions do not match the standardized positions for the '
+                    "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                    'The atom site positions can be standardized with the `standardize_positions` method on the `Lattice` '
+                    'object.'
+                )
         self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties)
         calculated_spectrum = sc.array(dims=['t'], values=self.calculator.calculate(internal_wavelengths))
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
@@ -207,7 +227,7 @@ class SampleModel(ModelBase):
         spectrum_data = self.spectrum(wavelengths)
 
         plot_kwargs_defaults = {
-            'title': self.unique_name + ' - Transmission spectrum',
+            'title': self.display_name + ' - Transmission spectrum',
             'xlabel': f'Wavelength [{spectrum_data.coords["wavelength"].unit}]',
             'ylabel': 'Transmission',
             'ymin': 0.0,

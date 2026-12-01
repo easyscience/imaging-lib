@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+import math
 import numbers
 
 from easyscience import Parameter
@@ -131,13 +132,13 @@ class SampleProperties(ModelBase):
         self._sample_thickness.value = value
 
     def _validate_temperature(self, value: numbers.Real):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError('"temperature" must be a numeric value')
-        if value <= TEMPERATURE_INFINITESIMAL:
-            raise ValueError('"temperature" must be positive')
+        if value <= TEMPERATURE_INFINITESIMAL or not math.isfinite(value):
+            raise ValueError('"temperature" must be positive and finite')
 
     def _validate_thickness(self, value: numbers.Real):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError('"sample_thickness" must be a numeric value')
-        if value <= THICKNESS_INFINITESIMAL:
-            raise ValueError('"sample_thickness" must be positive')
+        if value <= THICKNESS_INFINITESIMAL or not math.isfinite(value):
+            raise ValueError('"sample_thickness" must be positive and finite')
