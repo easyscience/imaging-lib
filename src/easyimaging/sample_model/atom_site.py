@@ -5,17 +5,14 @@ from __future__ import annotations
 
 import math
 import numbers
-from typing import TYPE_CHECKING
 from typing import Any
 
 from easyscience import global_object
 from easyscience.base_classes import ModelBase
 from easyscience.variable import Parameter
+from easyscience.variable.descriptor_base import DescriptorBase
 
 from .atoms import Atoms
-
-if TYPE_CHECKING:
-    from easyscience.variable.descriptor_base import DescriptorBase
 
 DEBYE_INFINITESIMAL = 1e-9
 

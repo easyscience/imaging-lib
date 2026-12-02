@@ -196,7 +196,8 @@ class SampleModel(ModelBase):
                     'The atom site positions can be standardized with the `standardize_positions` method on the `Lattice` '
                     'object.'
                 )
-        self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties)
+        d_cutoff = 0.5 * np.min(internal_wavelengths) * (1 - 1e-6)  # Cutoff d-planes which does not contribute to the spectrum
+        self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties, d_cutoff=d_cutoff)
         calculated_spectrum = sc.array(dims=['t'], values=self.calculator.calculate(internal_wavelengths))
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
         return sc.DataArray(data=calculated_spectrum, coords={'wavelength': wavelengths_coord})

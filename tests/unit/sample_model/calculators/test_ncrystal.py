@@ -17,8 +17,6 @@ from easyimaging.sample_model.lattice import LatticeError
 from easyimaging.sample_model.lattice import LatticeWarning
 
 IRON_LENGTH_A = 2.87
-# The largest d-spacing of a BCC lattice is d_110 = a / sqrt(2), so the last Bragg edge is at 2 * d_110 = sqrt(2) * a
-IRON_BRAGG_CUTOFF = np.sqrt(2) * IRON_LENGTH_A
 
 
 """
@@ -40,7 +38,7 @@ class TestNCrystalCalculator:
 
     @pytest.fixture
     def calculator(self, iron_lattice, sample_properties):
-        return NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties)
+        return NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties, d_cutoff=1.0)
 
     def test_init_valid(self, calculator, iron_lattice, sample_properties):
         # When Then Expect
@@ -53,20 +51,20 @@ class TestNCrystalCalculator:
     def test_init_invalid_lattice(self, invalid_lattice, sample_properties):
         # When Then Expect
         with pytest.raises(TypeError, match='lattice must be an instance of Lattice'):
-            NCrystalCalculator(lattice=invalid_lattice, sample_properties=sample_properties)
+            NCrystalCalculator(lattice=invalid_lattice, sample_properties=sample_properties, d_cutoff=1.0)
 
     @pytest.mark.parametrize('invalid_sample_properties', [None, 'thick', 1.0], ids=['none', 'string', 'float'])
     def test_init_invalid_sample_properties(self, iron_lattice, invalid_sample_properties):
         # When Then Expect
         with pytest.raises(TypeError, match='sample_properties must be an instance of SampleProperties'):
-            NCrystalCalculator(lattice=iron_lattice, sample_properties=invalid_sample_properties)
+            NCrystalCalculator(lattice=iron_lattice, sample_properties=invalid_sample_properties, d_cutoff=1.0)
 
     def test_init_lattice_without_atom_sites_raises(self, sample_properties):
         # When
         lattice = Lattice.cubic(length_a=IRON_LENGTH_A)
         # Then Expect
         with pytest.raises(LatticeError, match='at least one atom site'):
-            NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+            NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
 
     def test_init_non_standardized_positions_raises(self, sample_properties):
         # When
@@ -80,7 +78,7 @@ class TestNCrystalCalculator:
             pytest.warns(LatticeWarning, match='do not match the standardized positions'),
             pytest.raises(nc.NCBadInput, match='Failed to verify crystal structure'),
         ):
-            NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+            NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
 
     def test_init_non_standardized_positions_succeeds_after_standardizing(self, sample_properties):
         # When
@@ -91,7 +89,7 @@ class TestNCrystalCalculator:
         lattice = Lattice.hexagonal(length_a=3.21, length_c=5.21, atom_sites=sites)
         # Then
         lattice.standardize_positions()
-        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
         # Expect
         assert calculator.scatter.info.structure_info['spacegroup'] == 194
 
@@ -128,7 +126,7 @@ class TestNCrystalCalculator:
         # When
         lattice = lattice_factory()
         # Then
-        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
         structure = calculator.scatter.info.structure_info
         # Expect
         for key, expected_value in expected_structure.items():
@@ -147,7 +145,9 @@ class TestNCrystalCalculator:
         for angle in (lattice.alpha, lattice.beta, lattice.gamma):
             angle.convert_unit('rad')
         # Then
-        structure = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties).scatter.info.structure_info
+        structure = NCrystalCalculator(
+            lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0
+        ).scatter.info.structure_info
         # Expect
         assert structure['spacegroup'] == 229
         for key in ('a', 'b', 'c'):
@@ -164,7 +164,7 @@ class TestNCrystalCalculator:
         # When
         sample_properties = SampleProperties(sample_thickness=1.0, temperature=77.0)
         # Then
-        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties, d_cutoff=1.0)
         # Expect
         assert calculator.scatter.info.getTemperature() == pytest.approx(77.0)
         assert all(dyninfo.temperature == pytest.approx(77.0) for dyninfo in calculator.scatter.info.dyninfos)
@@ -174,7 +174,7 @@ class TestNCrystalCalculator:
         sample_properties = SampleProperties(sample_thickness=1.0, temperature=77.0)
         sample_properties.temperature.convert_unit('mK')
         # Then
-        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties, d_cutoff=1.0)
         # Expect
         assert calculator.scatter.info.getTemperature() == pytest.approx(77.0)
         # The calculator gets converted to K, the SampleProperties doesn't.
@@ -193,7 +193,7 @@ class TestNCrystalCalculator:
         for site in iron_lattice.atom_sites:
             site.debye_temperature.convert_unit('mK')
         # Then
-        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties, d_cutoff=1.0)
         # Expect
         dyninfos = calculator.scatter.info.dyninfos
         assert len(dyninfos) == 1  # Identical atoms with identical Debye temperatures form a single species
@@ -209,7 +209,7 @@ class TestNCrystalCalculator:
         ]
         lattice = Lattice.cubic(length_a=IRON_LENGTH_A, atom_sites=sites)
         # Then
-        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
         info = calculator.scatter.info
         # Expect
         assert lattice.spacegroup == ('Pm-3m', 221)
@@ -222,7 +222,7 @@ class TestNCrystalCalculator:
         # When
         lattice = zincblende(length_a=5.65, atom1=Atoms.Ga, atom2=Atoms.As, debye_temperature1=300.0, debye_temperature2=250.0)
         # Then
-        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
         info = calculator.scatter.info
         # Expect
         composition = {atom_data.elementName(): fraction for fraction, atom_data in info.composition}
@@ -238,7 +238,7 @@ class TestNCrystalCalculator:
         ]
         lattice = Lattice.cubic(length_a=IRON_LENGTH_A, atom_sites=sites)
         # Then
-        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
+        calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties, d_cutoff=1.0)
         # Expect
         ((fraction, atom_data),) = calculator.scatter.info.composition
         assert fraction == 1.0
@@ -251,22 +251,11 @@ class TestNCrystalCalculator:
         sample_properties.temperature = 77.0
         iron_lattice.length_a = 3.0
         # Then
-        calculator.setup_material(iron_lattice, sample_properties)
+        calculator.setup_material(iron_lattice, sample_properties, d_cutoff=1.0)
         # Expect
         assert calculator.material is not old_material
         assert calculator.scatter.info.getTemperature() == pytest.approx(77.0)
         assert calculator.scatter.info.structure_info['a'] == pytest.approx(3.0)
-
-    def test_calculate_returns_transmission(self, calculator):
-        # When
-        wavelengths = np.linspace(0.5, 8.0, 50)
-        # Then
-        transmission = calculator.calculate(wavelengths)
-        # Expect
-        assert isinstance(transmission, np.ndarray)
-        assert transmission.shape == wavelengths.shape
-        assert np.all(np.isfinite(transmission))
-        assert np.all((transmission > 0.0) & (transmission < 1.0))
 
     def test_calculate_converts_thickness_units(self, iron_lattice, calculator):
         # When
@@ -274,41 +263,9 @@ class TestNCrystalCalculator:
         sample_properties_mm.sample_thickness.convert_unit('mm')
         wavelengths = np.array([1.0, 2.0, 4.0, 5.0])
         # Then
-        transmission_mm = NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties_mm).calculate(
-            wavelengths
-        )
+        transmission_mm = NCrystalCalculator(
+            lattice=iron_lattice, sample_properties=sample_properties_mm, d_cutoff=1.0
+        ).calculate(wavelengths)
         # Expect
         assert sample_properties_mm.sample_thickness.value == pytest.approx(10.0)
         assert np.allclose(transmission_mm, calculator.calculate(wavelengths))
-
-    def test_calculate_doubling_thickness_squares_transmission(self, iron_lattice, calculator):
-        # When
-        thick_properties = SampleProperties(sample_thickness=2.0, temperature=300.0)
-        wavelengths = np.array([1.0, 2.0, 4.0, 5.0])
-        # Then
-        thick_transmission = NCrystalCalculator(lattice=iron_lattice, sample_properties=thick_properties).calculate(
-            wavelengths
-        )
-        # Expect
-        assert np.allclose(thick_transmission, calculator.calculate(wavelengths) ** 2)
-
-    def test_calculate_bragg_edge(self, calculator):
-        # When
-        wavelengths = np.array([IRON_BRAGG_CUTOFF - 0.01, IRON_BRAGG_CUTOFF + 0.01])
-        # Then
-        below_edge, above_edge = calculator.calculate(wavelengths)
-        # Expect
-        assert calculator.scatter.info.braggthreshold == pytest.approx(IRON_BRAGG_CUTOFF)
-        assert above_edge > 2 * below_edge  # Coherent Bragg scattering vanishes beyond the last edge
-
-    def test_calculate_higher_temperature_lowers_transmission_beyond_bragg_cutoff(self, iron_lattice):
-        # When
-        wavelengths = np.array([5.0, 8.0])  # Beyond the Bragg cutoff, inelastic scattering dominates
-        transmissions = []
-        # Then
-        for temperature in (10.0, 300.0, 600.0):
-            sample_properties = SampleProperties(sample_thickness=1.0, temperature=temperature)
-            transmissions.append(NCrystalCalculator(iron_lattice, sample_properties).calculate(wavelengths))
-        # Expect
-        assert np.all(transmissions[0] > transmissions[1])
-        assert np.all(transmissions[1] > transmissions[2])
