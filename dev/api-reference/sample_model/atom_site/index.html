@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -563,6 +563,8 @@
       
         
       
+        
+      
     
     
     
@@ -581,7 +583,7 @@
   <span class="md-ellipsis">
     
   
-    Getting Started
+    Core Components
   
 
     
@@ -597,7 +599,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Getting Started
+    Core Components
   
 
           </label>
@@ -618,6 +620,34 @@
     
   
     The Measurement class
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/sample_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The SampleModel class
   
 
     
@@ -734,7 +764,7 @@
   <span class="md-ellipsis">
     
   
-    measurement
+    Measurement
   
 
     
@@ -873,6 +903,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -922,6 +956,34 @@
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sample_model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SampleModel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -1169,17 +1231,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#easyimaging.sample_model.AtomSite.get_fit_parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_fit_parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#easyimaging.sample_model.AtomSite.to_dict" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1269,6 +1320,34 @@
     
   
     crystals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sample_properties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SampleProperties
   
 
     
@@ -1467,17 +1546,6 @@
     <span class="md-ellipsis">
       
         get_free_parameters
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#easyimaging.sample_model.AtomSite.get_fit_parameters" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        get_fit_parameters
       
     </span>
   </a>
@@ -1846,7 +1914,7 @@ If the debye_temperature is not positive.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_variables&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.get_all_variables&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.get_all_variables">get_all_variables</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all <code>Descriptor</code> and <code>Parameter</code> objects as a list.</p>
+                  <p>Get all <code>Descriptors</code> and <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1857,7 +1925,7 @@ If the debye_temperature is not positive.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.get_all_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.get_all_parameters">get_all_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all <code>Parameter</code> objects as a list.</p>
+                  <p>Get <strong>all</strong> <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1868,7 +1936,7 @@ If the debye_temperature is not positive.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fittable_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.get_fittable_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.get_fittable_parameters">get_fittable_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all parameters which can be fitted as a list.</p>
+                  <p>Get all fittable <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1879,18 +1947,7 @@ If the debye_temperature is not positive.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_free_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.get_free_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.get_free_parameters">get_free_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all parameters which are currently free to be fitted as a</p>
-<!-- prettier-ignore-start -->
-
-<!-- prettier-ignore-end -->
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fit_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.get_fit_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.get_fit_parameters">get_fit_parameters</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>This is an alias for <code>get_free_parameters</code>.</p>
+                  <p>Get all <strong>free</strong> <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1981,7 +2038,7 @@ If the debye_temperature is not positive.</p>
       &lt;small class=&quot;doc doc-label doc-label-writable&quot;&gt;&lt;code&gt;writable&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.fract_a&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.fract_a">fract_a</a></code></td>
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2000,7 +2057,7 @@ If the debye_temperature is not positive.</p>
       &lt;small class=&quot;doc doc-label doc-label-writable&quot;&gt;&lt;code&gt;writable&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.fract_b&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.fract_b">fract_b</a></code></td>
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2019,7 +2076,7 @@ If the debye_temperature is not positive.</p>
       &lt;small class=&quot;doc doc-label doc-label-writable&quot;&gt;&lt;code&gt;writable&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.fract_c&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.fract_c">fract_c</a></code></td>
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2038,7 +2095,7 @@ If the debye_temperature is not positive.</p>
       &lt;small class=&quot;doc doc-label doc-label-writable&quot;&gt;&lt;code&gt;writable&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;easyimaging.sample_model.AtomSite.debye_temperature&lt;/code&gt;)" href="#easyimaging.sample_model.AtomSite.debye_temperature">debye_temperature</a></code></td>
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -2290,7 +2347,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A number between -1.0 and 1.0.</p>
+                <p>A number between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2315,11 +2372,11 @@ If the debye_temperature is not positive.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter"><code>Parameter</code></a> holding the fractional x-coordinate of the site.</p>
+                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameter</code></a> holding the fractional x-coordinate of the site.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2358,7 +2415,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>value</code> is not between -1.0 and 1.0.</p>
+                <p>If <code>value</code> is not between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2416,7 +2473,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A number between -1.0 and 1.0.</p>
+                <p>A number between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2441,11 +2498,11 @@ If the debye_temperature is not positive.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter"><code>Parameter</code></a> holding the fractional y-coordinate of the site.</p>
+                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameter</code></a> holding the fractional y-coordinate of the site.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2484,7 +2541,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>value</code> is not between -1.0 and 1.0.</p>
+                <p>If <code>value</code> is not between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2542,7 +2599,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>A number between -1.0 and 1.0.</p>
+                <p>A number between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2567,11 +2624,11 @@ If the debye_temperature is not positive.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter"><code>Parameter</code></a> holding the fractional z-coordinate of the site.</p>
+                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameter</code></a> holding the fractional z-coordinate of the site.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2610,7 +2667,7 @@ If the debye_temperature is not positive.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>value</code> is not between -1.0 and 1.0.</p>
+                <p>If <code>value</code> is not between -1.0 and 2.0.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2692,11 +2749,11 @@ If the debye_temperature is not positive.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a></code>
+                  <code><a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter"><code>Parameter</code></a> holding the Debye temperature of the atom site, in Kelvin.</p>
+                <p>The <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameter</code></a> holding the Debye temperature of the atom site, in Kelvin.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3029,11 +3086,23 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all <code>Descriptor</code> and <code>Parameter</code> objects as a list.</p>
+        <p>Get all <code>Descriptors</code> and <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
 
+
+<details class="note" open>
+  <summary><p>Notes</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end --></summary>
+  <p>Fittable <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> is a subset of
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase"><code>Descriptors</code></a> and are hence also included in the list.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+</details>
 
     <p><span class="doc-section-title">Returns:</span></p>
     <table>
@@ -3046,11 +3115,12 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.descriptor_base.DescriptorBase&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase">DescriptorBase</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.descriptor_base.DescriptorBase&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase">DescriptorBase</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Descriptor</code> and <code>Parameter</code> objects.</p>
+                <p>A list of all <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase"><code>Descriptors</code></a> contained in the
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;AtomSite&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;atom&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_c&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;debye_temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite"><code>AtomSite</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3076,7 +3146,7 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all <code>Parameter</code> objects as a list.</p>
+        <p>Get <strong>all</strong> <code>Parameters</code> in the <code>AtomSite</code> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3093,11 +3163,11 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;AtomSite&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;atom&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_c&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;debye_temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite"><code>AtomSite</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3123,7 +3193,9 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all parameters which can be fitted as a list.</p>
+        <p>Get all fittable <code>Parameters</code> in the <code>AtomSite</code> object.</p>
+<p>In comparison to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite.get_all_parameters"><code>get_all_parameters</code></a>, this method excludes <em>dependent</em>
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3140,11 +3212,11 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all fittable <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;AtomSite&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;atom&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_c&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;debye_temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite"><code>AtomSite</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3170,8 +3242,9 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all parameters which are currently free to be fitted as a
-list.</p>
+        <p>Get all <strong>free</strong> <code>Parameters</code> in the <code>AtomSite</code> object.</p>
+<p>In comparison to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fittable_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite.get_fittable_parameters"><code>get_fittable_parameters</code></a>, this method also excludes currently <em>fixed</em>
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3188,11 +3261,11 @@ list.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.parameter.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all free <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;AtomSite&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;atom&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_c&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;debye_temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.AtomSite"><code>AtomSite</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3201,29 +3274,6 @@ list.</p>
           </tr>
       </tbody>
     </table>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="easyimaging.sample_model.AtomSite.get_fit_parameters" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_fit_parameters</span><span class="p">()</span></code>
-
-</h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>This is an alias for <code>get_free_parameters</code>.</p>
-<p>To be removed when fully moved to new base classes and minimizer
-can be changed.</p>
-<!-- prettier-ignore-start -->
-
-<!-- prettier-ignore-end -->
 
 
     </div>
@@ -3688,10 +3738,10 @@ Likewise <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highl
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.annotate", "content.code.copy", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.annotate", "content.code.copy", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
       
         <script src="../../../assets/_markdown_exec_pyodide.js"></script>
       
@@ -3702,5 +3752,112 @@ Likewise <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highl
         <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
       
     
-  </body>
+  <script data-mkdocs-jupyter-mathjax="{&quot;url&quot;: &quot;https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.js&quot;, &quot;version&quot;: 4}">
+/* Shared by full pages and Material's instant navigation. */
+(() => {
+  const config = JSON.parse(document.currentScript.dataset.mkdocsJupyterMathjax);
+  if (window.mkdocsJupyterMathJax) return;
+
+  let loading;
+  let queue = Promise.resolve();
+  let previous = [];
+
+  const ready = async () => {
+    if (!loading) {
+      loading = (async () => {
+        let math = window.MathJax;
+        if (!math?.typesetPromise) {
+          const url = new URL(config.url, document.baseURI).href;
+          const existing = Array.from(document.scripts).find(script =>
+            script.src && (script.src === url || script.id === 'MathJax-script' ||
+              (/mathjax/i.test(script.src) &&
+               /\/(?:MathJax|latest|(?:tex|mml)(?:-mml)?-(?:chtml|svg))\.js(?:[?#]|$)/i.test(script.src))));
+          if (existing) {
+            if (!math?.startup?.promise) {
+              await new Promise((resolve, reject) => {
+                existing.addEventListener('load', resolve, { once: true });
+                existing.addEventListener('error', reject, { once: true });
+              });
+            }
+          } else {
+            // Keep site macros, delimiters and startup hooks when supplied.
+            const options = math || {};
+            window.MathJax = {
+              ...options,
+              loader: {
+                ...options.loader,
+                load: Array.from(new Set(['ui/safe', ...(options.loader?.load || [])]))
+              },
+              startup: { typeset: false, ...options.startup },
+              tex: {
+                tags: 'ams',
+                useLabelIds: true,
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true,
+                ...options.tex
+              }
+            };
+            await new Promise((resolve, reject) => {
+              const script = document.createElement('script');
+              script.src = config.url;
+              script.id = 'MathJax-script';
+              script.async = true;
+              script.onload = resolve;
+              script.onerror = reject;
+              document.head.appendChild(script);
+            });
+          }
+        }
+        math = window.MathJax;
+        await math.startup.promise;
+        return math;
+      })();
+    }
+    const math = await loading;
+    // A site owner can extend the v3 queue again on each navigation.
+    await math.startup.promise;
+    return math;
+  };
+
+  const unrendered = node => {
+    if (node.matches('mjx-container')) return [];
+    if (!node.querySelector('mjx-container')) return [node];
+    // In v3, scanning generated assistive MathML again produces nested output.
+    return Array.from(node.children).flatMap(unrendered);
+  };
+
+  const refresh = () => {
+    // A separate chain also serializes v3, without changing v4's startup promise.
+    queue = queue.then(async () => {
+      const notebooks = Array.from(document.querySelectorAll('.jupyter-wrapper'));
+      if (!notebooks.length && !previous.length) return;
+      if (notebooks.length === previous.length &&
+          notebooks.every((node, index) => node === previous[index])) return;
+      const math = await ready();
+      if (previous.length) {
+        math.typesetClear(previous);
+        math.texReset();
+      }
+      previous = notebooks.filter(node => node.isConnected);
+      const pending = previous.flatMap(unrendered);
+      if (pending.length) await math.typesetPromise(pending);
+    }).catch(error => console.error('mkdocs-jupyter: MathJax rendering failed', error));
+    return queue;
+  };
+
+  window.mkdocsJupyterMathJax = { refresh };
+  const start = () => {
+    if (typeof document$ !== 'undefined') document$.subscribe(refresh);
+    else refresh();
+  };
+  // Theme bundles and user-provided MathJax scripts can follow notebook content.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start, { once: true });
+  } else start();
+})();
+
+</script>
+</body>
 </html>
