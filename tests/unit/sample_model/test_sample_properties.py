@@ -104,6 +104,33 @@ class TestSampleProperties:
         with pytest.raises(error, match=message):
             SampleProperties(sample_thickness=1.0, temperature=invalid_value)
 
+    def test_unique_name_setter(self):
+        # When
+        properties = SampleProperties(sample_thickness=1.0, temperature=300.0)
+        old_unique_name = properties.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_properties')
+        # Then
+        properties.unique_name = new_unique_name
+        # Expect
+        assert properties.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is properties
+        assert old_unique_name not in global_object.registry
+        assert properties.display_name == new_unique_name
+        assert properties.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self):
+        # When
+        properties = SampleProperties(sample_thickness=1.0, temperature=300.0)
+        other = SampleProperties(sample_thickness=1.0, temperature=300.0)
+        unique_name = properties.unique_name
+        # Then
+        properties.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert properties.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert properties.unique_name == unique_name
+
     @pytest.mark.parametrize('value', [2.0, np.float32(2.0), np.int64(2)], ids=['float', 'float32', 'int64'])
     def test_sample_thickness_setter(self, sample_properties, value):
         # When

@@ -165,6 +165,33 @@ class TestAtomSite:
         with pytest.raises(error, match=message):
             AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=invalid_value)
 
+    def test_unique_name_setter(self):
+        # When
+        site = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        old_unique_name = site.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_site')
+        # Then
+        site.unique_name = new_unique_name
+        # Expect
+        assert site.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is site
+        assert old_unique_name not in global_object.registry
+        assert site.display_name == new_unique_name
+        assert site.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self):
+        # When
+        site = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        other = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        unique_name = site.unique_name
+        # Then
+        site.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert site.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert site.unique_name == unique_name
+
     def test_atom_setter_valid(self, atom_site):
         # When
         site = atom_site

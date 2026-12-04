@@ -150,17 +150,13 @@ class SampleModel(ModelBase):
             If ``value`` is not a string.
         ValueError
             If the new unique name is already in use.
-
-        Notes
-        -----
-        Setting a new unique name does not free up the old name.
         """
         return super().unique_name
 
     @unique_name.setter
     # Setters have no docstrings. They should be written in the getter docstring instead.
     def unique_name(self, value: str):
-        super(Lattice, type(self)).unique_name.fset(self, value)
+        super(SampleModel, type(self)).unique_name.fset(self, value)
 
     @property
     def display_name(self) -> str:
@@ -194,7 +190,7 @@ class SampleModel(ModelBase):
     @display_name.setter
     # Setters have no docstrings. They should be written in the getter docstring instead.
     def display_name(self, value: str):
-        super(Lattice, type(self)).display_name.fset(self, value)
+        super(SampleModel, type(self)).display_name.fset(self, value)
 
     def get_all_variables(self) -> list[DescriptorBase]:
         """

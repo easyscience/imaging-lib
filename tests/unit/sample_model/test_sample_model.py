@@ -98,6 +98,33 @@ class TestSampleModel:
         with pytest.raises(TypeError, match='sample_properties must be an instance of SampleProperties'):
             SampleModel(lattice=lattice, sample_properties=invalid_sample_properties)
 
+    def test_unique_name_setter(self, lattice, sample_properties):
+        # When
+        sample_model = SampleModel(lattice=lattice, sample_properties=sample_properties)
+        old_unique_name = sample_model.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_sample_model')
+        # Then
+        sample_model.unique_name = new_unique_name
+        # Expect
+        assert sample_model.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is sample_model
+        assert old_unique_name not in global_object.registry
+        assert sample_model.display_name == new_unique_name
+        assert sample_model.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self, lattice, sample_properties):
+        # When
+        sample_model = SampleModel(lattice=lattice, sample_properties=sample_properties)
+        other = SampleModel(lattice=lattice, sample_properties=sample_properties)
+        unique_name = sample_model.unique_name
+        # Then
+        sample_model.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert sample_model.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert sample_model.unique_name == unique_name
+
     def test_lattice_setter(self, sample_model):
         # When
         new_lattice = face_centered_cubic(length_a=3.6, atom=Atoms.Cu, debye_temperature=340.0)

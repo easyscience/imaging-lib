@@ -3,6 +3,7 @@
 
 import pytest
 import scipp as sc
+from easyscience import global_object
 from scipp import UnitError
 
 from easyimaging.regions_of_interest import RectangleROI
@@ -131,6 +132,33 @@ class TestRectangleROI:
         # When Then Expect
         with pytest.raises(error, match=message):
             RectangleROI((10, 50), (20, 80), x_range, (sc.scalar(0.0, unit='m'), sc.scalar(1.0, unit='m')))
+
+    def test_unique_name_setter(self):
+        # When
+        roi = RectangleROI((10, 50), (20, 80))
+        old_unique_name = roi.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_roi')
+        # Then
+        roi.unique_name = new_unique_name
+        # Expect
+        assert roi.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is roi
+        assert old_unique_name not in global_object.registry
+        assert roi.display_name == new_unique_name
+        assert roi.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self):
+        # When
+        roi = RectangleROI((10, 50), (20, 80))
+        other = RectangleROI((10, 50), (20, 80))
+        unique_name = roi.unique_name
+        # Then
+        roi.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert roi.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert roi.unique_name == unique_name
 
     def test_set_physical_coord_range(self, roi_basic):
         # When

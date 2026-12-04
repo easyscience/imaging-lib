@@ -295,6 +295,33 @@ class TestLattice:
         with pytest.raises(TypeError, match=f'Lattice length_{axis} must be a numeric value'):
             Lattice.hexagonal(**kwargs)
 
+    def test_unique_name_setter(self):
+        # When
+        lattice = Lattice(length_a=1.0, length_b=1.0, length_c=1.0)
+        old_unique_name = lattice.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_lattice')
+        # Then
+        lattice.unique_name = new_unique_name
+        # Expect
+        assert lattice.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is lattice
+        assert old_unique_name not in global_object.registry
+        assert lattice.display_name == new_unique_name
+        assert lattice.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self):
+        # When
+        lattice = Lattice(length_a=1.0, length_b=1.0, length_c=1.0)
+        other = Lattice(length_a=1.0, length_b=1.0, length_c=1.0)
+        unique_name = lattice.unique_name
+        # Then
+        lattice.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert lattice.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert lattice.unique_name == unique_name
+
     @pytest.mark.parametrize('attribute', ['length_a', 'length_b', 'length_c'])
     @pytest.mark.parametrize('value', [9.0, np.float32(9.0), np.int64(9)], ids=['float', 'float32', 'int64'])
     def test_length_setter_valid(self, lattice, attribute, value):
