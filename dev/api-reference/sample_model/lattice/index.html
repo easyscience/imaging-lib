@@ -2175,7 +2175,7 @@ If <code>atom_sites</code> is provided and is not a sequence of <a class="autore
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.Lattice.standardize_positions&lt;/code&gt;)" href="#easyimaging.sample_model.Lattice.standardize_positions">standardize_positions</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Standardize the positions of all atom sites in the lattice according to its spacegroup.</p>
+                  <p>Standardize the positions of all atomic sites in the lattice according to its spacegroup.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2208,7 +2208,7 @@ If <code>atom_sites</code> is provided and is not a sequence of <a class="autore
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fittable_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.Lattice.get_fittable_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.Lattice.get_fittable_parameters">get_fittable_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all fittable <code>Parameters</code> in the lattice object.</p>
+                  <p>Get all <strong>fittable</strong> <code>Parameters</code> in the lattice object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3404,6 +3404,33 @@ To add or remove atomic sites to the lattice, interact directly with the returne
       </tbody>
     </table>
 
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="easyimaging.sample_model.lattice.LatticeWarning">LatticeWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>Lattice</code> is a valid crytallographic lattice, but has non-standard atomic positions for its spacegroup.
+See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.Lattice.standardize_positions"><code>standardize_positions</code></a>.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
     </div>
 
 </div>
@@ -4133,12 +4160,52 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Standardize the positions of all atom sites in the lattice according to its spacegroup.</p>
-<p>This method shifts the fractional coordinates of all [AtomSite][easyimaging.sample_model.lattice.Lattice.AtomSite] objects in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.Lattice.standardize_positions">Lattice</a> by a fixed
-origin shift determined by the spacegroup, to position them at their standardized positions.</p>
+        <p>Standardize the positions of all atomic sites in the lattice according to its spacegroup.</p>
+<p>This method shifts the fractional coordinates of all <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;AtomSite&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;atom&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_a&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_b&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;fract_c&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;debye_temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="../atom_site/#easyimaging.sample_model.AtomSite">AtomSite</a> objects in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.Lattice.standardize_positions">Lattice</a> by a fixed
+origin shift, determined by the spacegroup, to position them at their standardized positions for the calculated
+spacegroup.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
+
+
+<details class="example" open>
+  <summary><p>Example</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end --></summary>
+  <p>An example which shows exactly what this method does and why it is necessary, is given in the "Spacegroup and
+visualization of the <code>Lattice</code>" section of the tutorial: <a href="../../../tutorials/sample_model">The <strong>SampleModel</strong> class</a>.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+</details>
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="easyimaging.sample_model.lattice.LatticeError">LatticeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the lattice structure is invalid and the space group cannot be determined.<br>
+If any of the lattice's atomic sites' have dependent parameters which prevent standardization.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -4263,7 +4330,7 @@ object.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all fittable <code>Parameters</code> in the lattice object.</p>
+        <p>Get all <strong>fittable</strong> <code>Parameters</code> in the lattice object.</p>
 <p>In comparison to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.Lattice.get_all_parameters"><code>get_all_parameters</code></a>, this method excludes <em>dependent</em>
 <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a>.</p>
 <!-- prettier-ignore-start -->
@@ -4946,6 +5013,33 @@ covalent radii sum plus a small 0.25 Å threshold <strong>and</strong> lie withi
             <td>
               <div class="doc-md-description">
                 <p>If the lattice structure is invalid and therefore cannot be displayed.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="easyimaging.sample_model.lattice.LatticeWarning">LatticeWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>Lattice</code> is a valid crytallographic lattice, but has non-standard atomic positions for that lattice.
+See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.Lattice.standardize_positions"><code>standardize_positions</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->

@@ -1569,6 +1569,24 @@ physical properties of a sample to be modelled.</p>
 <!-- prettier-ignore-end -->
 
 
+<details class="example" open>
+  <summary><p>Example</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end --></summary>
+  <p>Creating a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleProperties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;sample_thickness&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties"><code>SampleProperties</code></a> object:
+<div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">easyimaging.sample_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">SampleProperties</span>
+
+<span class="n">sample_props</span> <span class="o">=</span> <span class="n">SampleProperties</span><span class="p">(</span>
+    <span class="n">sample_thickness</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
+    <span class="n">temperature</span><span class="o">=</span><span class="mf">300.0</span><span class="p">,</span>
+<span class="p">)</span>
+</code></pre></div></p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+</details>
+
 
 <p><span class="doc-section-title">Parameters:</span></p>
     <table>
@@ -1696,7 +1714,7 @@ provided.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>sample_thickness</code> or <code>temperature</code> is not positive.</p>
+                <p>If <code>sample_thickness</code> or <code>temperature</code> is not positive and finite.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1730,7 +1748,7 @@ provided.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_variables&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.SampleProperties.get_all_variables&lt;/code&gt;)" href="#easyimaging.sample_model.SampleProperties.get_all_variables">get_all_variables</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all <code>Descriptor</code> and <code>Parameter</code> objects as a list.</p>
+                  <p>Get all <code>Descriptors</code> and <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1741,7 +1759,7 @@ provided.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.SampleProperties.get_all_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.SampleProperties.get_all_parameters">get_all_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all <code>Parameter</code> objects as a list.</p>
+                  <p>Get <strong>all</strong> <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1752,7 +1770,7 @@ provided.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fittable_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.SampleProperties.get_fittable_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.SampleProperties.get_fittable_parameters">get_fittable_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all parameters which can be fitted as a list.</p>
+                  <p>Get all <strong>fittable</strong> <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -1763,7 +1781,7 @@ provided.</p>
               <td><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_free_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt; (&lt;code&gt;easyimaging.sample_model.SampleProperties.get_free_parameters&lt;/code&gt;)" href="#easyimaging.sample_model.SampleProperties.get_free_parameters">get_free_parameters</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Get all parameters which are currently free to be fitted as a</p>
+                  <p>Get all <strong>free</strong> <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2024,7 +2042,7 @@ provided.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>value</code> is not positive.</p>
+                <p>If <code>value</code> is not positive and finite.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2149,7 +2167,7 @@ provided.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>value</code> is not positive.</p>
+                <p>If <code>value</code> is not positive and finite.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2443,11 +2461,23 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all <code>Descriptor</code> and <code>Parameter</code> objects as a list.</p>
+        <p>Get all <code>Descriptors</code> and <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
 
+
+<details class="note" open>
+  <summary><p>Notes</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end --></summary>
+  <p>Fittable <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> is a subset of
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase"><code>Descriptors</code></a> and are hence also included in the list.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+</details>
 
     <p><span class="doc-section-title">Returns:</span></p>
     <table>
@@ -2460,11 +2490,12 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.descriptor_base.DescriptorBase&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase">DescriptorBase</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.DescriptorBase&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.DescriptorBase">DescriptorBase</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Descriptor</code> and <code>Parameter</code> objects.</p>
+                <p>A list of all <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.descriptor_base.DescriptorBase"><code>Descriptors</code></a> contained in the
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleProperties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;sample_thickness&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties"><code>SampleProperties</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2490,7 +2521,7 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all <code>Parameter</code> objects as a list.</p>
+        <p>Get <strong>all</strong> <code>Parameters</code> in the sample properties object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2507,11 +2538,11 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleProperties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;sample_thickness&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties"><code>SampleProperties</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2537,7 +2568,9 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all parameters which can be fitted as a list.</p>
+        <p>Get all <strong>fittable</strong> <code>Parameters</code> in the sample properties object.</p>
+<p>In comparison to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_all_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties.get_all_parameters"><code>get_all_parameters</code></a>, this method excludes <em>dependent</em>
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2554,11 +2587,11 @@ will be used as its display name.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all fittable <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleProperties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;sample_thickness&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties"><code>SampleProperties</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2584,8 +2617,9 @@ will be used as its display name.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get all parameters which are currently free to be fitted as a
-list.</p>
+        <p>Get all <strong>free</strong> <code>Parameters</code> in the sample properties object.</p>
+<p>In comparison to <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;get_fittable_parameters&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties.get_fittable_parameters"><code>get_fittable_parameters</code></a>, this method also excludes currently <em>fixed</em>
+<a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -2602,11 +2636,11 @@ list.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="typing.List">List</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.variable.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
+                  <code><span title="list">list</span>[<a class="autorefs autorefs-external" title="&lt;code&gt;easyscience.Parameter&lt;/code&gt;" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter">Parameter</a>]</code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>List of <code>Parameter</code> objects.</p>
+                <p>A list of all free <a class="autorefs autorefs-external" href="https://easyscience.github.io/core/latest/api-reference/variable/#easyscience.variable.Parameter"><code>Parameters</code></a> contained in the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleProperties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;sample_thickness&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;temperature&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleProperties"><code>SampleProperties</code></a> object.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->

@@ -1826,8 +1826,8 @@
 
 
 
-        <p>Object responsible for managing and inspecting the <strong>normalized</strong> measurement data of a time-of-flight neutron imaging
- experiment. This object can be created in 3 ways:</p>
+        <p>The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;Measurement&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data_array&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.Measurement"><code>Measurement</code></a> class is responsible for loading in, managing and inspecting the <strong>normalized</strong> measurement data
+of a <em>time-of-flight</em> neutron imaging experiment. This object can be created in 3 ways:</p>
 <ul>
 <li>by loading the data from a <a href="https://scipp.github.io/scitiff/">SciTiff</a> file with the
  <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;from_scitiff&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;filename&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
@@ -1835,19 +1835,22 @@
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-classmethod&quot;&gt;&lt;code&gt;classmethod&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt;" href="#easyimaging.Measurement.from_scitiff">from_scitiff</a> method.<br>
- This is the recommended approach, as the <a href="https://scipp.github.io/scitiff/">SciTiff</a> format natively contains all the
- necessary metadata for the analysis of the measurement data.</li>
-<li>by directly providing a properly formatted <a class="autorefs autorefs-external" href="https://scipp.github.io/generated/classes/scipp.DataArray.html#scipp.DataArray"><code>sc.DataArray</code></a> to the constructor.<br>
- This is mostly useful for when working directly in a reduction notebook.</li>
-<li>by loading from a regular .tiff stack file with the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;from_tiff_stack&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;filename&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;time_of_flights&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;x_positions&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;y_positions&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
+ This is the <strong>recommended approach</strong>, as the <a href="https://scipp.github.io/scitiff/">SciTiff</a> format <em>natively</em> contains all
+ the necessary <strong>metadata</strong> for the analysis of the measurement data.</li>
+<li>by directly providing a <em>properly</em> formatted <a class="autorefs autorefs-external" href="https://scipp.github.io/generated/classes/scipp.DataArray.html#scipp.DataArray"><code>sc.DataArray</code></a> to the constructor.<br>
+ This is <em>mostly</em> useful for when working directly in a reduction notebook.</li>
+<li>by loading from a <strong>regular</strong> .tiff stack file with the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;from_tiff_stack&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;filename&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;time_of_flights&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;x_positions&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;y_positions&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-classmethod&quot;&gt;&lt;code&gt;classmethod&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt;" href="#easyimaging.Measurement.from_tiff_stack">from_tiff_stack</a> method.<br>
- This method is provided to support older datasets that are not in the SciTiff format.</li>
+ This method is provided to support <em>older</em> datasets that are not in the SciTiff format.</li>
 </ul>
 <p>Examples of all 3 methods are supplied below.</p>
-<p>When the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;Measurement&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data_array&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.Measurement">Measurement</a> object is created, a mask is automatically applied to filter out non-finite values in the data.</p>
+<p>For a <strong>thorough</strong> guide on how to <em>create</em> and <em>use</em> a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;Measurement&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data_array&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.Measurement"><code>Measurement</code></a>, see the tutorial:
+<a href="../../../Tutorials/measurement">The <strong>Measurement</strong> class</a>.</p>
+<p>When the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;Measurement&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data_array&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.Measurement">Measurement</a> object is created, a <strong>mask</strong> is <em>automatically</em> applied to filter out <em>non-finite</em> values in the
+data.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -4169,9 +4172,10 @@ If rebinning is attempted on a non-existing dimension.</p>
 <p>If no <code>time-of-flight</code> is provided, the plot will average over all time-of-flight values.<br>
 If <code>time-of-flight</code> is provided as a <a href="https://scipp.github.io/">Scipp</a> variable scalar, the nearest time-of-flight
  frame in time will be plotted.</p>
-<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/image-plot.html">plopp</a> library for plotting.</p>
-<p>To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.plot.html#plopp.plot">plopp.plot</a> for which keyword arguments are available and how to use them.</p>
+<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/image-plot.html"><code>plopp</code></a> library for plotting.</p>
+<p>To <strong>customize</strong> the plot appearance, additional <em>optional</em> keyword arguments can be passed to the underlying <code>plopp</code>
+plotting function.
+See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.plot.html#plopp.plot">plopp.plot</a> for <em>which</em> keyword arguments are available and <em>how</em> to use them.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -4287,9 +4291,11 @@ See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/ge
     <div class="doc doc-contents ">
 
         <p>Launch an interactive slicer plot for exploring the 2d spatial measurement image data.</p>
-<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/slicer-plot.html">plopp</a> library for interactive slicing.</p>
-<p>To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.slicer.html#plopp.slicer">plopp.slicer</a> for which keyword arguments are available and how to use them.</p>
+<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/slicer-plot.html"><code>plopp</code></a> library for interactive
+slicing.</p>
+<p>To <strong>customize</strong> the plot appearance, additional <em>optional</em> keyword arguments can be passed to the underlying <code>plopp</code>
+plotting function.
+See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.slicer.html#plopp.slicer">plopp.slicer</a> for <em>which</em> keyword arguments are available and <em>how</em> to use them.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -4372,10 +4378,11 @@ See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/ge
     <div class="doc doc-contents ">
 
         <p>Launch an interactive spectrum inspector plot for exploring the measurements time-of-flight spectrums.</p>
-<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/inspector-plot.html">plopp</a> library for interactive
+<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/inspector-plot.html"><code>plopp</code></a> library for interactive
  inspection.</p>
-<p>To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.inspector.html#plopp.inspector">plopp.inspector</a> for which keyword arguments are available and how to use them.</p>
+<p>To <strong>customize</strong> the plot appearance, additional <em>optional</em> keyword arguments can be passed to the underlying <code>plopp</code>
+plotting function.
+See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.inspector.html#plopp.inspector">plopp.inspector</a> for <em>which</em> keyword arguments are available and <em>how</em> to use them.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -4476,15 +4483,16 @@ See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/ge
     <div class="doc doc-contents ">
 
         <p>Launch an interactive Region Of Interest (ROI) creator for defining regions of interest on the measurement data.</p>
-<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/roi-selector.html">plopp</a> library for interactive ROI
+<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/roi-selector.html"><code>plopp</code></a> library for interactive ROI
  creation. ROI's created with this method are automatically added to the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;Measurement&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;data_array&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.Measurement">Measurement</a> object's
  <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;regions_of_interest&lt;/span&gt;&lt;/code&gt;
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt;" href="#easyimaging.Measurement.regions_of_interest">list of ROIs</a>.</p>
-<p>To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.inspector.html#plopp.inspector">plopp.inspector</a> for which keyword arguments are available and how to use them.</p>
+<p>To <strong>customize</strong> the plot appearance, additional <em>optional</em> keyword arguments can be passed to the underlying <code>plopp</code>
+plotting function.
+See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.inspector.html#plopp.inspector">plopp.inspector</a> for <em>which</em> keyword arguments are available and <em>how</em> to use them.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -4742,9 +4750,10 @@ If a string, it should be the <code>unique_name</code> of a ROI in the <a class=
       &lt;small class=&quot;doc doc-label doc-label-property&quot;&gt;&lt;code&gt;property&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt;" href="#easyimaging.Measurement.regions_of_interest">regions of interest list</a>.</p>
 <p>If no ROI is provided, the spectrum is calculated over the entire measurement image stack.</p>
-<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/line-plot.html">plopp</a> library for plotting.</p>
-<p>To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
- See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.plot.html#plopp.plot">plopp.plot</a> for which keyword arguments are available and how to use them.</p>
+<p>This method uses the <a href="https://scipp.github.io/plopp/plotting/line-plot.html"><code>plopp</code></a> library for plotting.</p>
+<p>To <strong>customize</strong> the plot appearance, additional <em>optional</em> keyword arguments can be passed to the underlying <code>plopp</code>
+plotting function.
+See <a class="autorefs autorefs-external" href="https://scipp.github.io/plopp/generated/plopp.plot.html#plopp.plot">plopp.plot</a> for <em>which</em> keyword arguments are available and <em>how</em> to use them.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
