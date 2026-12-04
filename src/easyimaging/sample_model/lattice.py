@@ -133,7 +133,7 @@ class Lattice(ModelBase):
         gamma : float | int
             The angle between the $\\vec{a}$ and $\\vec{b}$ lattice vectors (in degrees).
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'Lattice'`` appended by a unique integer.
         display_name : str | None
@@ -189,7 +189,7 @@ class Lattice(ModelBase):
         length_a : float | int
             The lattice constant of the cubic lattice in Å.
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'CubicLattice'`` appended by a unique integer.
         display_name : str | None
@@ -257,7 +257,7 @@ class Lattice(ModelBase):
         length_c : float | int
             The lattice constant of the c lattice vector in angstrom.
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'HexagonalLattice'`` appended by a unique integer.
         display_name : str | None
@@ -630,7 +630,7 @@ class Lattice(ModelBase):
         """
         Standardize the positions of all atomic sites in the lattice according to its spacegroup.
 
-        This method shifts the fractional coordinates of all [AtomSite][....AtomSite] objects in the [Lattice][.] by a fixed
+        This method shifts the fractional coordinates of all [AtomSite][....AtomSite] objects in the [Lattice][..] by a fixed
         origin shift, determined by the spacegroup, to position them at their standardized positions for the calculated
         spacegroup.
 

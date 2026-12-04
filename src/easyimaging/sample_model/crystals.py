@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 """
-This module contains convenience functions to easily create [`Lattice`][easyimaging.sample_model.Lattice] objects and occupy
-them with [`Atoms`][easyimaging.sample_model.atoms.Atoms] to create common crystallographic lattices."""
+This module contains convenience functions to easily create [`Lattice`][.Lattice] objects and occupy
+them with [`Atoms`][..atoms.Atoms] to create common crystallographic lattices."""
 
 import numbers
 
@@ -57,14 +57,14 @@ def body_centered_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'BCC Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'BCC Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the BCC lattice.
+        A [`Lattice`][...Lattice] object representing the BCC lattice.
 
     Raises
     ------
@@ -130,14 +130,14 @@ def face_centered_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'FCC Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'FCC Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the FCC lattice.
+        A [`Lattice`][...Lattice] object representing the FCC lattice.
 
     Raises
     ------
@@ -207,14 +207,15 @@ def diamond_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'Diamond Cubic Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'Diamond Cubic Lattice'`` appended by a unique
+        integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the diamond cubic lattice.
+        A [`Lattice`][...Lattice] object representing the diamond cubic lattice.
 
     Raises
     ------
@@ -298,14 +299,14 @@ def zincblende(
     debye_temperature2 : float | int | None
         The Debye temperature of the atoms in the second sublattice in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'Zincblende Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'Zincblende Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the zincblende lattice.
+        A [`Lattice`][...Lattice] object representing the zincblende lattice.
 
     Raises
     ------
@@ -389,14 +390,14 @@ def hexagonal_close_packed(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'HCP Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'HCP Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the HCP lattice.
+        A [`Lattice`][...Lattice] object representing the HCP lattice.
 
     Raises
     ------

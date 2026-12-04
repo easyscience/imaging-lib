@@ -339,7 +339,7 @@ class SampleModel(ModelBase):
         -----
         LatticeWarning
             If the `lattice` of the `SampleModel` is a valid crytallographic lattice, but has non-standard atomic positions for
-            that lattice. See [`standardize_positions`][..standardize_positions].
+            that lattice. See [`standardize_positions`][....Lattice.standardize_positions].
         """
         return self.lattice.display()
 
