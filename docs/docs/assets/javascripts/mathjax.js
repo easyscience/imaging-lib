@@ -25,6 +25,7 @@ window.MathJax = {
     ],
     processEscapes: true,
     processEnvironments: true,
+    tags: "ams",
   },
   options: {
     //ignoreHtmlClass: ".*|",

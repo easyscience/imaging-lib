@@ -425,7 +425,7 @@ class AtomSite(ModelBase):
 
     def get_fittable_parameters(self) -> list[Parameter]:
         """
-        Get all fittable ``Parameters`` in the ``AtomSite`` object.
+        Get all **fittable** ``Parameters`` in the ``AtomSite`` object.
 
         In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
         [`Parameters`][easyscience.Parameter].

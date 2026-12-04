@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import math
 import numbers
+from typing import TYPE_CHECKING
 from typing import Any
 
 from easyscience import Parameter
 from easyscience import global_object
 from easyscience.base_classes import ModelBase
+
+if TYPE_CHECKING:
+    from easyscience.variable import DescriptorBase
 
 TEMPERATURE_INFINITESIMAL = 1e-9
 THICKNESS_INFINITESIMAL = 1e-5
@@ -22,6 +26,18 @@ class SampleProperties(ModelBase):
 
     Together with a [`Lattice`][...lattice.Lattice] object, which describes the
     _atomic_ structure of the sample, this object **defines** the model of the sample.
+
+    Example
+    -------
+    Creating a [`SampleProperties`][.] object:
+    ```python
+    from easyimaging.sample_model import SampleProperties
+
+    sample_props = SampleProperties(
+        sample_thickness=0.1,
+        temperature=300.0,
+    )
+    ```
     """
 
     def __init__(
@@ -52,7 +68,7 @@ class SampleProperties(ModelBase):
         TypeError
             If `sample_thickness` or `temperature` is not a numeric value.
         ValueError
-            If `sample_thickness` or `temperature` is not positive.
+            If `sample_thickness` or `temperature` is not positive and finite.
         """
         if temperature is not None:
             self._validate_temperature(temperature)
@@ -99,7 +115,7 @@ class SampleProperties(ModelBase):
         TypeError
             If ``value`` is not a number.
         ValueError
-            If ``value`` is not positive.
+            If ``value`` is not positive and finite.
         """
         return self._temperature
 
@@ -127,7 +143,7 @@ class SampleProperties(ModelBase):
         TypeError
             If ``value`` is not a number.
         ValueError
-            If ``value`` is not positive.
+            If ``value`` is not positive and finite.
         """
         return self._sample_thickness
 
@@ -215,18 +231,63 @@ class SampleProperties(ModelBase):
         if value <= THICKNESS_INFINITESIMAL or not math.isfinite(value):
             raise ValueError('"sample_thickness" must be positive and finite')
 
-    def __repr__(self):
-        """Return a string representation of the SampleProperties object.
+    def get_all_variables(self) -> list[DescriptorBase]:
+        """
+        Get all ``Descriptors`` and ``Parameters`` in the sample properties object.
+
+
+        Notes
+        -----
+        Fittable [`Parameters`][easyscience.Parameter] is a subset of
+        [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] and are hence also included in the list.
+
 
         Returns
         -------
-        str
-            A human-readable summary including the unique name and display name.
+        list[DescriptorBase]
+            A list of all [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] contained in the
+            [`SampleProperties`][..] object.
         """
-        return (
-            f"SampleProperties: '{self.display_name}' with temperature={self.temperature} and "
-            f'sample_thickness={self.sample_thickness}'
-        )
+        return super().get_all_variables()
+
+    def get_all_parameters(self) -> list[Parameter]:
+        """
+        Get **all** ``Parameters`` in the sample properties object.
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all [`Parameters`][easyscience.Parameter] contained in the [`SampleProperties`][..] object.
+        """
+        return super().get_all_parameters()
+
+    def get_fittable_parameters(self) -> list[Parameter]:
+        """
+        Get all **fittable** ``Parameters`` in the sample properties object.
+
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all fittable [`Parameters`][easyscience.Parameter] contained in the [`SampleProperties`][..] object.
+        """
+        return super().get_fittable_parameters()
+
+    def get_free_parameters(self) -> list[Parameter]:
+        """
+        Get all **free** ``Parameters`` in the sample properties object.
+
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all free [`Parameters`][easyscience.Parameter] contained in the [`SampleProperties`][..] object.
+        """
+        return super().get_free_parameters()
 
     def to_dict(self, skip: list[str] | None = None) -> dict[str, Any]:
         """Convert the SampleProperties object to a dictionary representation.
@@ -286,3 +347,16 @@ class SampleProperties(ModelBase):
             A deep copy of the SampleProperties object.
         """
         return super().__copy__()
+
+    def __repr__(self):
+        """Return a string representation of the SampleProperties object.
+
+        Returns
+        -------
+        str
+            A human-readable summary including the unique name and display name.
+        """
+        return (
+            f"SampleProperties: '{self.display_name}' with temperature={self.temperature.value} and "
+            f'sample_thickness={self.sample_thickness.value}'
+        )

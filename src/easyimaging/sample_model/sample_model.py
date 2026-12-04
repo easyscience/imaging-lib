@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+from __future__ import annotations
+
 import numbers
 import warnings
-from typing import Sequence
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+from typing import Any
 
 import numpy as np
 import scipp as sc
@@ -18,9 +22,22 @@ from .lattice import LatticeError
 from .lattice import LatticeWarning
 from .sample_properties import SampleProperties
 
+if TYPE_CHECKING:
+    from easyscience import Parameter
+    from easyscience.variable import DescriptorBase
+
 
 class SampleModel(ModelBase):
-    """The sample model for representing a sample in neutron imaging experiments."""
+    """The [`SampleModel`][.] class is the *main* model class of `EasyImaging`, containing a **full** description of the sample
+    to be modelled. This includes both the *crystallographic* and *macroscopic* properties of the sample.
+
+    Besides being a container for the various model components, the `SampleModel` is also responsible for **interfacing**
+    `EasyImaging` with its backend calculator, [`NCrystal`](https://github.com/mctools/ncrystal/wiki), to calculate neutron
+    *Bragg-edge* transmission spectra for the modelled sample.
+
+    To learn how to *create* and *use* a [`SampleModel`][.], see the tutorial:
+    [The **SampleModel** class](../../../tutorials/sample_model).
+    """
 
     def __init__(
         self,
@@ -29,7 +46,25 @@ class SampleModel(ModelBase):
         unique_name: str | None = None,
         display_name: str | None = None,
     ):
-        """Initialize the sample model with a lattice and sample properties."""
+        """Initialize the sample model with a lattice and sample properties.
+
+        Parameters
+        ----------
+        lattice : Lattice
+            A valid crystallographic lattice model of the sample.
+        sample_properties : SampleProperties
+            The macroscopic properties of the sample.
+        unique_name : str | None
+            A unique identifier for the `SampleModel`. Defaults to ``'SampleModel'`` appended by a unique integer.
+        display_name : str | None
+            A prettily formatted name for the `SampleModel`. Defaults to [`unique_name`][..unique_name] if not provided.
+
+        Raises
+        ------
+        TypeError
+            If ``lattice`` is not an instance of [`Lattice`][....Lattice].<br>
+            If ``sample_properties`` is not an instance of [`SampleProperties`][....SampleProperties].
+        """
         if not isinstance(lattice, Lattice):
             raise TypeError('lattice must be an instance of Lattice')
         if not isinstance(sample_properties, SampleProperties):
@@ -40,31 +75,188 @@ class SampleModel(ModelBase):
 
     @property
     def lattice(self) -> Lattice:
-        """Get the lattice of the sample."""
-        return self._lattice
+        """The crystallographic lattice of the sample model.
 
-    @property
-    def sample_properties(self) -> SampleProperties:
-        """Get the sample properties of the sample."""
-        return self._sample_properties
+        Parameters
+        ----------
+        lattice : Lattice
+            A valid crystallographic lattice model of the sample.
+
+        Returns
+        -------
+        Lattice
+            The crystallographic lattice of the sample model.
+
+        Raises
+        ------
+        TypeError
+            If ``lattice`` is not an instance of [`Lattice`][....Lattice].
+        """
+        return self._lattice
 
     @lattice.setter
     def lattice(self, lattice: Lattice):
-        """Set the lattice of the sample."""
+        # Setters have no docstrings. They should be written in the getter docstring instead.
         if not isinstance(lattice, Lattice):
             raise TypeError('lattice must be an instance of Lattice')
         self._lattice = lattice
 
+    @property
+    def sample_properties(self) -> SampleProperties:
+        """The macroscopic sample properties of the sample model.
+
+        Parameters
+        ----------
+        sample_properties : SampleProperties
+            The macroscopic sample properties of the sample model.
+
+        Returns
+        -------
+        SampleProperties
+            The macroscopic sample properties of the sample model.
+
+        Raises
+        ------
+        TypeError
+            If ``sample_properties`` is not an instance of [`SampleProperties`][....SampleProperties].
+        """
+        return self._sample_properties
+
     @sample_properties.setter
     def sample_properties(self, sample_properties: SampleProperties):
-        """Set the sample properties of the sample."""
+        # Setters have no docstrings. They should be written in the getter docstring instead.
         if not isinstance(sample_properties, SampleProperties):
             raise TypeError('sample_properties must be an instance of SampleProperties')
         self._sample_properties = sample_properties
 
+    @property
+    def unique_name(self) -> str:
+        """
+        The unique identifier of the sample model object.
+
+        Parameters
+        ----------
+        value : str
+            The new unique name for the [sample model][..] object.
+
+        Returns
+        -------
+        str
+            The current unique name of the [sample model][..].
+
+        Raises
+        ------
+        TypeError
+            If ``value`` is not a string.
+        ValueError
+            If the new unique name is already in use.
+
+        Notes
+        -----
+        Setting a new unique name does not free up the old name.
+        """
+        return super().unique_name
+
+    @unique_name.setter
+    # Setters have no docstrings. They should be written in the getter docstring instead.
+    def unique_name(self, value: str):
+        super(Lattice, type(self)).unique_name.fset(self, value)
+
+    @property
+    def display_name(self) -> str:
+        """
+        The pretty display name of the sample model object.
+
+        This name is used when the object is displayed in user interfaces and reports.
+
+        Parameters
+        ----------
+        value : str | None
+            The new display name for the [sample model][..] object.
+
+        Returns
+        -------
+        str
+            The current display name of the [sample model][..].
+
+        Raises
+        ------
+        TypeError
+            If ``value`` is not a string or ``None``.
+
+        Notes
+        -----
+        If it has not been set, the [unique name][..unique_name] of the [sample model][..] object
+        will be used as its display name.
+        """
+        return super().display_name
+
+    @display_name.setter
+    # Setters have no docstrings. They should be written in the getter docstring instead.
+    def display_name(self, value: str):
+        super(Lattice, type(self)).display_name.fset(self, value)
+
+    def get_all_variables(self) -> list[DescriptorBase]:
+        """
+        Get all ``Descriptors`` and ``Parameters`` in the sample model.
+
+
+        Notes
+        -----
+        Fittable [`Parameters`][easyscience.Parameter] is a subset of
+        [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] and are hence also included in the list.
+
+
+        Returns
+        -------
+        list[DescriptorBase]
+            A list of all [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] contained in the
+            [`SampleModel`][..] object.
+        """
+        return super().get_all_variables()
+
+    def get_all_parameters(self) -> list[Parameter]:
+        """
+        Get **all** ``Parameters`` in the sample model.
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all [`Parameters`][easyscience.Parameter] contained in the [`SampleModel`][..] object.
+        """
+        return super().get_all_parameters()
+
+    def get_fittable_parameters(self) -> list[Parameter]:
+        """
+        Get all **fittable** ``Parameters`` in the sample model.
+
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all fittable [`Parameters`][easyscience.Parameter] contained in the [`SampleModel`][..] object.
+        """
+        return super().get_fittable_parameters()
+
+    def get_free_parameters(self) -> list[Parameter]:
+        """
+        Get all **free** ``Parameters`` in the sample model.
+
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all free [`Parameters`][easyscience.Parameter] contained in the [`SampleModel`][..] object.
+        """
+        return super().get_free_parameters()
+
     def display(self):
         """
-        Display a 3D visualization of the `SampleModel`s lattice.
+        Display a 3D visualization of the `SampleModel`s associated `lattice`.
 
         Atoms are represented as spheres, with their size and color corresponding to the element type.<br>
         Atoms on the unit cell boundaries are mirrored on the opposite sides of the unit cell.
@@ -142,26 +334,69 @@ class SampleModel(ModelBase):
         ------
         LatticeError
             If the lattice structure is invalid and therefore cannot be displayed.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `lattice` of the `SampleModel` is a valid crytallographic lattice, but has non-standard atomic positions for
+            that lattice. See [`standardize_positions`][..standardize_positions].
         """
         return self.lattice.display()
 
     def spectrum(self, wavelengths: numbers.Real | np.ndarray | Sequence[numbers.Real] | sc.Variable) -> sc.DataArray:
-        """
-        Calculate the spectrum of the sample for the given wavelengths.
+        r"""
+        Calculate the **transmission** spectrum of the sample for the given wavelengths.
 
-        If the wavelengths are provided as a sc.Variable array, it must have units of length.<br>
-        If a single value, a np.ndarray or a list/tuple of values is provided, the wavelengths will be assumed to be in units
-        of Å.
+        The transmission spectrum is calculated with *Beer-Lambert's law*:
+
+        $$
+        \begin{equation}
+        T(\lambda) = \exp\left(-n \cdot \left[\sigma_\text{sca}(\lambda) + \sigma_\text{abs}(\lambda)\right] \cdot d\right)
+        \label{eq:transmission}
+        \end{equation}
+        $$
+
+        Where $T(\lambda)$ in Eq. \eqref{eq:transmission} is the transmission at wavelength $\lambda$, $n$ is the
+        density of atomic sites, $\sigma_\text{sca}(\lambda)$ is the *scattering* cross-section, $\sigma_\text{abs}(\lambda)$
+        is the *absorption* cross-section, and $d$ is the thickness of the sample in the *optical axis*. <br>
+        The **cross-sections** and the **density** are calculated with `NCrystal`, using the crystallographic `lattice` of the
+        [SampleModel][..].
+
+        If the wavelengths are provided as a [`sc.Variable` array][sc.array], it **must** have units of length.<br>
+        If a *single* value, a `np.ndarray` or a list/tuple of values is provided, the wavelengths will be **assumed** to be in
+        units of Å.
+
+        Warning
+        -----
+        *Most* other methods involving the `lattice` only raises a `LatticeWarning`, if the lattice contains *non*-standard
+        atomic positions for its spacegroup.<br>
+        But due to `NCrystal` **not** accepting *non*-standardized atomic positions, this warning is instead elevated to a
+        `LatticeError` in this method.
 
         Parameters
         ----------
-        wavelengths : np.ndarray | Sequence[float | int] | sc.Variable | float | int
-            The wavelengths at which to calculate the scattering intensity.
+        wavelengths : np.ndarray[float | int] | Sequence[float | int] | sc.Variable[float | int] | float | int
+            The wavelengths at which to calculate the transmission spectrum.
 
         Returns
         -------
         sc.DataArray
-            The calculated scattering intensity for each wavelength.
+            The calculated transmission for each wavelength.
+
+        Raises
+        ------
+        UnitError
+            If a [`sc.Variable` array][sc.array] `wavelengths` does not have units of length.
+        TypeError
+            If `wavelengths` is not a `np.ndarray`, a `sc.Variable` array, a `Sequence` of values, or a single real number.<br>
+            If `wavelengths` is an array or sequence with elements of an invalid dtype (not real numbers).
+        ValueError
+            If `wavelengths` is not one-dimensional or a single value.<br>
+            If `wavelengths` contains negative or non-finite numbers.
+        LatticeError
+            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
+            positions for its spacegroup. See [`standardize_positions`][....Lattice.standardize_positions].
         """
         if isinstance(wavelengths, np.ndarray):
             internal_wavelengths = wavelengths
@@ -204,24 +439,42 @@ class SampleModel(ModelBase):
 
     def plot(self, wavelengths: np.ndarray | Sequence[numbers.Real] | sc.Variable | None = None, **kwargs) -> None:
         """
-        Plot the spectrum of the sample for the given wavelengths.
+        Plot the **transmission** spectrum of the sample.
 
-        If the wavelengths are provided as a sc.Variable array, it must have units of length.<br>
-        If a np.ndarray or list/tuple of values is provided, the wavelengths will be assumed to be in units of Å.
-        If no wavelengths are provided, a default range from 0.5 Å to 8 Å will be used.
+        If the wavelengths are provided as a [`sc.Variable` array][sc.array], it **must** have units of length.<br>
+        If a `np.ndarray` or a list/tuple of values is provided, the wavelengths will be **assumed** to be in
+        units of Å. <br>
+        If **no** wavelengths are provided, a *default* range from 0.5 Å to 8 Å will be used.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/line-plot.html) library for plotting.
+        This method uses the [`spectrum`][..spectrum] method to obtain the transmission spectrum of the sample and the
+        [`plopp`](https://scipp.github.io/plopp/plotting/line-plot.html) library for plotting it.
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-         See [plopp.plot][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.plot][] for *which* keyword arguments are available and *how* to use them.
 
         Parameters
         ----------
-        wavelengths : np.ndarray | Sequence[float | int] | sc.Variable | None
-            The wavelengths at which to calculate the scattering intensity.
+        wavelengths : np.ndarray[float | int] | Sequence[float | int] | sc.Variable[float | int] | float | int | None
+            The wavelengths at which to plot the transmission spectrum.
         **kwargs : dict
             Additional keyword arguments to pass to the plotting function.<br>
             See [plopp.plot][] for options.
+
+        Raises
+        ------
+        UnitError
+            If a [`sc.Variable` array][sc.array] `wavelengths` does not have units of length.
+        TypeError
+            If `wavelengths` is not a `np.ndarray`, a `sc.Variable` array, a `Sequence` of values, or a single real number.<br>
+            If `wavelengths` is an array or sequence with elements of an invalid dtype (not real numbers).
+        ValueError
+            If `wavelengths` is not one-dimensional or a single value.<br>
+            If `wavelengths` contains negative or non-finite numbers.
+        LatticeError
+            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
+            positions for its spacegroup. See [`standardize_positions`][....Lattice.standardize_positions].
         """
         if wavelengths is None:
             wavelengths = np.linspace(0.5, 8, 401)
@@ -245,3 +498,79 @@ class SampleModel(ModelBase):
         else:
             plot = spectrum_data.plot(**plot_kwargs_defaults)
             plot.show()
+
+    def to_dict(self, skip: list[str] | None = None) -> dict[str, Any]:
+        """Convert the sample model to a dictionary representation.
+
+        Used for saving the [SampleModel][..] to file.
+
+        Parameters
+        ----------
+        skip : list[str] | None
+            A list of attribute names to exclude from the output dictionary.
+
+        Returns
+        -------
+        dict[str, Any]
+            A dictionary representation of the [SampleModel][..] object.
+
+        Notes
+        -----
+        A [unique_name][..unique_name] that was generated automatically is not
+        written to the dictionary; only an explicitly supplied one is, so that a
+        deserialized object gets a fresh name instead of clashing with an existing one.
+        Likewise [display_name][..display_name] is omitted when it has not been set.
+        """
+        return super().to_dict(skip=skip)
+
+    @classmethod
+    def from_dict(cls, obj_dict: dict) -> SampleModel:
+        """Recreate the sample model object from its dictionary representation created with the [to_dict][to_dict] method.
+
+        Parameters
+        ----------
+        obj_dict : dict
+            A dictionary representation of the [SampleModel][..] object.
+
+        Returns
+        -------
+        SampleModel
+            An instance of the [SampleModel][..] object recreated from the dictionary.
+
+        Raises
+        ------
+        TypeError
+            If the input is not a dictionary.
+        ValueError
+            If the dictionary does not represent a serialized [SampleModel][..] object.
+        """
+        return super().from_dict(obj_dict)
+
+    def __copy__(self) -> SampleModel:
+        """Create a deep copy of the sample model object.
+
+        Notes
+        -----
+        This uses the [to_dict][to_dict] and [from_dict][from_dict] methods to create the deep copy.
+
+        Returns
+        -------
+        SampleModel
+            A deep copy of the sample model object.
+        """
+        return super().__copy__()
+
+    def __repr__(self):
+        """Return a string representation of the sample model object.
+
+        Returns
+        -------
+        str
+            A human-readable summary including the unique name and display name.
+        """
+        return (
+            f"SampleModel: '{self.display_name}' with the crystallographic `lattice`:\n\n'"
+            f'{self.lattice.__repr__()}\n\n'
+            "And the `sample_properties`:\n\n'"
+            f'{self.sample_properties.__repr__()}'
+        )

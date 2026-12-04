@@ -519,6 +519,12 @@ class Lattice(ModelBase):
         ------
         LatticeError
             If the lattice structure is invalid and the space group cannot be determined.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `Lattice` is a valid crytallographic lattice, but has non-standard atomic positions for its spacegroup.
+            See [`standardize_positions`][..standardize_positions].
         """
         spacegroup_dataset = self._validate_lattice()
         spacegroup_symbol = spacegroup_dataset.international
@@ -622,10 +628,22 @@ class Lattice(ModelBase):
 
     def standardize_positions(self) -> None:
         """
-        Standardize the positions of all atom sites in the lattice according to its spacegroup.
+        Standardize the positions of all atomic sites in the lattice according to its spacegroup.
 
-        This method shifts the fractional coordinates of all [AtomSite][..AtomSite] objects in the [Lattice][.] by a fixed
-        origin shift determined by the spacegroup, to position them at their standardized positions.
+        This method shifts the fractional coordinates of all [AtomSite][....AtomSite] objects in the [Lattice][.] by a fixed
+        origin shift, determined by the spacegroup, to position them at their standardized positions for the calculated
+        spacegroup.
+
+        Example
+        -------
+        An example which shows exactly what this method does and why it is necessary, is given in the "Spacegroup and
+        visualization of the `Lattice`" section of the tutorial: [The **SampleModel** class](../../../tutorials/sample_model).
+
+        Raises
+        ------
+        LatticeError
+            If the lattice structure is invalid and the space group cannot be determined.<br>
+            If any of the lattice's atomic sites' have dependent parameters which prevent standardization.
         """
         with warnings.catch_warnings():
             warnings.simplefilter('ignore', category=LatticeWarning)
@@ -694,7 +712,7 @@ class Lattice(ModelBase):
 
     def get_fittable_parameters(self) -> list[Parameter]:
         """
-        Get all fittable ``Parameters`` in the lattice object.
+        Get all **fittable** ``Parameters`` in the lattice object.
 
         In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
         [`Parameters`][easyscience.Parameter].
@@ -800,6 +818,12 @@ class Lattice(ModelBase):
         ------
         LatticeError
             If the lattice structure is invalid and therefore cannot be displayed.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `Lattice` is a valid crytallographic lattice, but has non-standard atomic positions for that lattice.
+            See [`standardize_positions`][..standardize_positions].
         """
         self._validate_lattice()
         return plot_lattice(self)
