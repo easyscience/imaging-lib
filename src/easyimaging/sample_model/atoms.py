@@ -29,7 +29,7 @@ class Atom:
 
 
 class Atoms(Atom, Enum):
-    """An enumeration of known atomic species, each member being an [`Atom`][.] instance with its ``element``,
+    """An enumeration of known atomic species, each member being an [`Atom`][..Atom] instance with its ``element``,
     ``isotope``, and ``enum_id`` attributes.
 
     Members are named after their element symbol for the naturally occurring abundance, e.g. ``Atoms.Fe``, and

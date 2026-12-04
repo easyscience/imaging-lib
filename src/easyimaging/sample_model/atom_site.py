@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import math
 import numbers
 from typing import Any
 
 from easyscience import global_object
 from easyscience.base_classes import ModelBase
 from easyscience.variable import Parameter
+from easyscience.variable.descriptor_base import DescriptorBase
 
 from .atoms import Atoms
 
@@ -104,7 +106,8 @@ class AtomSite(ModelBase):
 
         if debye_temperature is None:
             global_object.log.warning(
-                f"Debye temperature not provided for AtomSite '{self.unique_name}'. Setting to default value of 300 K."
+                f"Warning: Debye temperature not provided for AtomSite '{self.unique_name}'. "
+                'Setting to default value of 300 K.'
             )
             debye_temperature = 300.0
 
@@ -114,13 +117,13 @@ class AtomSite(ModelBase):
 
         debye_name = global_object.generate_unique_name(f'{self.unique_name}_debye_temperature')
         self._debye_temperature = Parameter(
-            name='debye_temperature',
             value=debye_temperature,
             unit='K',
             min=DEBYE_INFINITESIMAL,
             fixed=True,
             unique_name=debye_name,
         )
+        self._debye_temperature._default_unique_name = True  # This gets set to False by the super init
 
     @property
     def atom(self) -> Atoms:
@@ -168,7 +171,7 @@ class AtomSite(ModelBase):
         Parameters
         ----------
         value : int | float
-            A number between -1.0 and 1.0.
+            A number between -1.0 and 2.0.
 
         Returns
         -------
@@ -180,7 +183,7 @@ class AtomSite(ModelBase):
         TypeError
             If ``value`` is not a number.
         ValueError
-            If ``value`` is not between -1.0 and 1.0.
+            If ``value`` is not between -1.0 and 2.0.
         """
         return self._fract_a
 
@@ -199,7 +202,7 @@ class AtomSite(ModelBase):
         Parameters
         ----------
         value : int | float
-            A number between -1.0 and 1.0.
+            A number between -1.0 and 2.0.
 
         Returns
         -------
@@ -211,7 +214,7 @@ class AtomSite(ModelBase):
         TypeError
             If ``value`` is not a number.
         ValueError
-            If ``value`` is not between -1.0 and 1.0.
+            If ``value`` is not between -1.0 and 2.0.
         """
         return self._fract_b
 
@@ -230,7 +233,7 @@ class AtomSite(ModelBase):
         Parameters
         ----------
         value : int | float
-            A number between -1.0 and 1.0.
+            A number between -1.0 and 2.0.
 
         Returns
         -------
@@ -242,7 +245,7 @@ class AtomSite(ModelBase):
         TypeError
             If ``value`` is not a number.
         ValueError
-            If ``value`` is not between -1.0 and 1.0.
+            If ``value`` is not between -1.0 and 2.0.
         """
         return self._fract_c
 
@@ -302,10 +305,6 @@ class AtomSite(ModelBase):
             If ``value`` is not a string.
         ValueError
             If the new unique name is already in use.
-
-        Notes
-        -----
-        Setting a new unique name does not free up the old name.
         """
         return super().unique_name
 
@@ -351,16 +350,16 @@ class AtomSite(ModelBase):
     def _validate_fract_value(self, value: numbers.Real, axis: str):
         if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'"fract_{axis}" must be a numeric value')
-        if not (-1.0 <= value <= 1.0):
-            raise ValueError(f'"fract_{axis}" must be between -1.0 and 1.0')
+        if not (-1.0 <= value <= 2.0):  # Also takes care of NaNs and Infs
+            raise ValueError(f'"fract_{axis}" must be between -1.0 and 2.0')
         wrapped_value = value % 1.0
         return 0.0 if wrapped_value == 1.0 else wrapped_value  # a tiny negative value rounds up to 1.0
 
     def _validate_debye_temperature(self, value: numbers.Real):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError('"debye_temperature" must be a numeric value')
-        if value <= DEBYE_INFINITESIMAL:
-            raise ValueError('"debye_temperature" must be positive')
+        if value <= DEBYE_INFINITESIMAL or not math.isfinite(value):
+            raise ValueError('"debye_temperature" must be positive and finite')
 
     def _validate_atom(self, value):
         if isinstance(value, str):
@@ -376,8 +375,77 @@ class AtomSite(ModelBase):
 
         unique_name = global_object.generate_unique_name(f'{self.unique_name}_fract_{axis}')
 
-        # Change _default_unique_name when Parameter uses NewBase
-        return Parameter(name=f'fract_{axis}', value=fract_value, min=0.0, max=1.0, fixed=True, unique_name=unique_name)
+        param = Parameter(value=fract_value, min=0.0, max=1.0, fixed=True, unique_name=unique_name)
+        param._default_unique_name = True  # This gets set to False by the super init
+        return param
+
+    def get_all_variables(self) -> list[DescriptorBase]:
+        """
+        Get all ``Descriptors`` and ``Parameters`` in the ``AtomSite`` object.
+
+
+        Notes
+        -----
+        Fittable [`Parameters`][easyscience.Parameter] is a subset of
+        [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] and are hence also included in the list.
+
+
+        Returns
+        -------
+        list[DescriptorBase]
+            A list of all [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] contained in the
+            [`AtomSite`][..] object.
+        """
+        # Override to skip evaluating spacegroup property on call.
+        vars = []
+        for attr_name in dir(self):
+            if attr_name.startswith('spacegroup'):
+                continue
+            attr = getattr(self, attr_name)
+            if isinstance(attr, DescriptorBase):
+                vars.append(attr)
+            elif hasattr(attr, 'get_all_variables'):
+                vars += attr.get_all_variables()
+        return vars
+
+    def get_all_parameters(self) -> list[Parameter]:
+        """
+        Get **all** ``Parameters`` in the ``AtomSite`` object.
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_all_parameters()
+
+    def get_fittable_parameters(self) -> list[Parameter]:
+        """
+        Get all **fittable** ``Parameters`` in the ``AtomSite`` object.
+
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all fittable [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_fittable_parameters()
+
+    def get_free_parameters(self) -> list[Parameter]:
+        """
+        Get all **free** ``Parameters`` in the ``AtomSite`` object.
+
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
+        [`Parameters`][easyscience.Parameter].
+
+        Returns
+        -------
+        list[Parameter]
+            A list of all free [`Parameters`][easyscience.Parameter] contained in the [`AtomSite`][..] object.
+        """
+        return super().get_free_parameters()
 
     def __repr__(self):
         """Return a string representation of the AtomSite.

@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+import warnings
+
 import pytest
 
 from easyimaging.sample_model.atoms import Atoms
@@ -9,6 +11,7 @@ from easyimaging.sample_model.crystals import diamond_cubic
 from easyimaging.sample_model.crystals import face_centered_cubic
 from easyimaging.sample_model.crystals import hexagonal_close_packed
 from easyimaging.sample_model.crystals import zincblende
+from easyimaging.sample_model.lattice import LatticeWarning
 
 
 def _fract_coords(lattice):
@@ -29,6 +32,9 @@ class TestBodyCenteredCubic:
         assert len(lattice.atom_sites) == 2
         assert all(site.atom is Atoms.Fe for site in lattice.atom_sites)
         assert _fract_coords(lattice) == [(0.0, 0.0, 0.0), (0.5, 0.5, 0.5)]
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('Im-3m', 229)
 
     def test_default_debye_temperature(self):
         # When
@@ -63,7 +69,7 @@ class TestBodyCenteredCubic:
 
     def test_invalid_length_value(self):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
             body_centered_cubic(length_a=0.0, atom=Atoms.Fe)
 
     def test_invalid_length_type(self):
@@ -96,6 +102,9 @@ class TestFaceCenteredCubic:
             (0.5, 0.0, 0.5),
             (0.0, 0.5, 0.5),
         ]
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('Fm-3m', 225)
 
     def test_default_debye_temperature(self):
         # When
@@ -129,7 +138,7 @@ class TestFaceCenteredCubic:
 
     def test_invalid_length_value(self):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
             face_centered_cubic(length_a=-1.0, atom=Atoms.Cu)
 
     def test_invalid_length_type(self):
@@ -166,6 +175,9 @@ class TestDiamondCubic:
             (0.0, 0.5, 0.5),
             (0.25, 0.75, 0.75),
         ]
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('Fd-3m', 227)
 
     def test_default_debye_temperature(self):
         # When
@@ -199,7 +211,7 @@ class TestDiamondCubic:
 
     def test_invalid_length_value(self):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
             diamond_cubic(length_a=0.0, atom=Atoms.Si)
 
     def test_invalid_length_type(self):
@@ -246,6 +258,19 @@ class TestZincblende:
             (0.25, 0.75, 0.75),
         ]
 
+    @pytest.mark.parametrize(
+        'atom1, atom2, expected_spacegroup',
+        [(Atoms.Ga, Atoms.As, ('F-43m', 216)), (Atoms.Si, Atoms.Si, ('Fd-3m', 227))],
+        ids=['different_atoms', 'identical_atoms_is_diamond_cubic'],
+    )
+    def test_spacegroup(self, atom1, atom2, expected_spacegroup):
+        # When Then
+        lattice = zincblende(length_a=5.65, atom1=atom1, atom2=atom2)
+        # Expect
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == expected_spacegroup
+
     def test_default_debye_temperature(self):
         # When
         lattice = zincblende(length_a=5.65, atom1=Atoms.Ga, atom2=Atoms.As)
@@ -273,6 +298,17 @@ class TestZincblende:
         # Expect
         assert [site.debye_temperature.value for site in lattice.atom_sites] == expected_values
 
+    def test_identical_species_but_different_debyes_temperatures_stay_zincblende(self):
+        # When
+        lattice = zincblende(length_a=5.65, atom1=Atoms.Ga, atom2=Atoms.Ga, debye_temperature1=300.0, debye_temperature2=250.0)
+        # Then
+        expected_values = [300.0, 250.0] * 4
+        # Expect
+        assert [site.debye_temperature.value for site in lattice.atom_sites] == expected_values
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('F-43m', 216)
+
     def test_default_naming(self):
         # When
         lattice = zincblende(length_a=5.65, atom1=Atoms.Ga, atom2=Atoms.As)
@@ -298,7 +334,7 @@ class TestZincblende:
 
     def test_invalid_length_value(self):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
             zincblende(length_a=0.0, atom1=Atoms.Ga, atom2=Atoms.As)
 
     def test_invalid_length_type(self):
@@ -330,7 +366,13 @@ class TestHexagonalClosePacked:
         assert lattice.gamma.value == 120.0
         assert len(lattice.atom_sites) == 2
         assert all(site.atom is Atoms.Mg for site in lattice.atom_sites)
-        assert _fract_coords(lattice) == [(0.0, 0.0, 0.0), (pytest.approx(2 / 3), pytest.approx(1 / 3), 0.5)]
+        assert _fract_coords(lattice) == [
+            (pytest.approx(1 / 3), pytest.approx(2 / 3), 0.25),
+            (pytest.approx(2 / 3), pytest.approx(1 / 3), 0.75),
+        ]
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            assert lattice.spacegroup == ('P6_3/mmc', 194)
 
     def test_default_debye_temperature(self):
         # When
@@ -364,7 +406,7 @@ class TestHexagonalClosePacked:
 
     def test_invalid_length_value(self):
         # When Then Expect
-        with pytest.raises(ValueError, match='Lattice length_a must be positive and non-zero.'):
+        with pytest.raises(ValueError, match='Lattice length_a must be positive and finite.'):
             hexagonal_close_packed(length_a=0.0, length_c=4.68, atom=Atoms.Mg)
 
     @pytest.mark.parametrize('axis', ['a', 'c'])
