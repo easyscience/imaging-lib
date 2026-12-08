@@ -7,6 +7,7 @@ import numbers
 import warnings
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 from typing import Any
 
 import ess.imaging as essimaging
@@ -25,6 +26,9 @@ from scitiff.io import ImageJMetadataNotFoundWarning
 from ..regions_of_interest import RectangleROI
 from ..utils import _is_notebook
 from ..utils import _to_edges
+
+if TYPE_CHECKING:
+    from plopp.core.typing import FigureLike
 
 
 class Measurement(EasyBase):
@@ -854,7 +858,7 @@ class Measurement(EasyBase):
     # ----------------------------------------- Plotting methods --------------------------------------------------------------
     # -------------------------------------------------------------------------------------------------------------------------
 
-    def plot(self, time_of_flight: int | sc.Variable | None = None, **kwargs) -> None:
+    def plot(self, time_of_flight: int | sc.Variable | None = None, **kwargs) -> None | FigureLike:
         """Plot the 2d spatial measurement image data.
 
         If no `time-of-flight` is provided, the plot will average over all time-of-flight values.<br>
@@ -915,7 +919,7 @@ class Measurement(EasyBase):
         else:
             plot.show()
 
-    def slicer_plot(self, **kwargs) -> None:
+    def slicer_plot(self, **kwargs) -> FigureLike:
         """Launch an interactive slicer plot for exploring the 2d spatial measurement image data.
 
         This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/slicer-plot.html) library for interactive
@@ -952,7 +956,7 @@ class Measurement(EasyBase):
         else:
             raise RuntimeError('Interactive slicer is only supported in Jupyter notebooks.')
 
-    def spectrum_inspector(self, **kwargs) -> None:
+    def spectrum_inspector(self, **kwargs) -> FigureLike:
         """Launch an interactive spectrum inspector plot for exploring the measurements time-of-flight spectrums.
 
         This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/inspector-plot.html) library for interactive
@@ -1011,7 +1015,7 @@ class Measurement(EasyBase):
         else:
             raise RuntimeError('Interactive spectrum inspector is only supported in Jupyter notebooks.')
 
-    def roi_creator(self, **kwargs) -> None:
+    def roi_creator(self, **kwargs) -> FigureLike:
         """Launch an interactive Region Of Interest (ROI) creator for defining regions of interest on the measurement data.
 
         This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/roi-selector.html) library for interactive ROI
@@ -1250,7 +1254,7 @@ class Measurement(EasyBase):
             spectrum_data = self._data_array['x_pixels', x_slice]['y_pixels', y_slice].mean(dim=['x', 'y'])
         return spectrum_data
 
-    def spectrum_plot(self, roi: RectangleROI | str | None = None, **kwargs) -> None:
+    def spectrum_plot(self, roi: RectangleROI | str | None = None, **kwargs) -> None | FigureLike:
         """Plot the measured time-of-flight spectrum in a specified Region Of Interest (ROI).
 
         The ROI can either be passed directly as an object, or by its ``unique_name`` as a string, if it has been added to

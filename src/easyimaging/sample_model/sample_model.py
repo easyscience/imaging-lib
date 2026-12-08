@@ -25,6 +25,7 @@ from .sample_properties import SampleProperties
 if TYPE_CHECKING:
     from easyscience import Parameter
     from easyscience.variable import DescriptorBase
+    from plopp.core.typing import FigureLike
 
 MIN_WAVELENGTH = 2.1e-3  # NCrystal has a minimum d-cutoff of 1e-3, so this is the lowest sensible wavelength in Å.
 
@@ -440,7 +441,9 @@ class SampleModel(ModelBase):
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
         return sc.DataArray(data=calculated_spectrum, coords={'wavelength': wavelengths_coord})
 
-    def plot(self, wavelengths: np.ndarray | Sequence[numbers.Real] | sc.Variable | None = None, **kwargs) -> None:
+    def plot(
+        self, wavelengths: np.ndarray | Sequence[numbers.Real] | sc.Variable | None = None, **kwargs
+    ) -> None | FigureLike:
         """
         Plot the **transmission** spectrum of the sample.
 
