@@ -3354,6 +3354,7 @@ The <strong>cross-sections</strong> and the <strong>density</strong> are calcula
 <p>If the wavelengths are provided as a <a class="autorefs autorefs-external" href="https://scipp.github.io/generated/functions/scipp.array.html#scipp.array"><code>sc.Variable</code> array</a>, it <strong>must</strong> have units of length.<br>
 If a <em>single</em> value, a <code>np.ndarray</code> or a list/tuple of values is provided, the wavelengths will be <strong>assumed</strong> to be in
 units of Å.</p>
+<p>The <strong>minimum</strong> <em>allowed</em> wavelength is 2.1e-3 Å.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3476,7 +3477,9 @@ If <code>wavelengths</code> is an array or sequence with elements of an invalid 
             <td>
               <div class="doc-md-description">
                 <p>If <code>wavelengths</code> is not one-dimensional or a single value.<br>
-If <code>wavelengths</code> contains negative or non-finite numbers.</p>
+If <code>wavelengths</code> contains non-finite numbers.<br>
+If <code>wavelengths</code> contains values smaller than 2.1e-3 Å.<br>
+If <code>wavelengths</code> is an empty <code>np.ndarray</code>, <code>sc.Variable</code> array or a <code>Sequence</code>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3629,7 +3632,9 @@ If <code>wavelengths</code> is an array or sequence with elements of an invalid 
             <td>
               <div class="doc-md-description">
                 <p>If <code>wavelengths</code> is not one-dimensional or a single value.<br>
-If <code>wavelengths</code> contains negative or non-finite numbers.</p>
+If <code>wavelengths</code> contains non-finite numbers.<br>
+If <code>wavelengths</code> contains values smaller than 2.1e-3 Å.<br>
+If <code>wavelengths</code> is an empty <code>np.ndarray</code>, <code>sc.Variable</code> array or a <code>Sequence</code>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
