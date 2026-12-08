@@ -37,11 +37,11 @@ class TestAtoms:
     @pytest.mark.parametrize(
         'member, element, isotope, enum_id',
         [
-            (Atoms.H, 'H', None, 11),
-            (Atoms.H2, 'H', 2, 13),
-            (Atoms.Fe, 'Fe', None, 261),
-            (Atoms.Fe56, 'Fe', 56, 263),
-            (Atoms.U238, 'U', 238, 875),
+            (Atoms.H, 'H', None, 101),
+            (Atoms.H2, 'H', 2, 103),
+            (Atoms.Fe, 'Fe', None, 2601),
+            (Atoms.Fe56, 'Fe', 56, 2603),
+            (Atoms.U238, 'U', 238, 9205),
         ],
         ids=['natural_hydrogen', 'deuterium', 'natural_iron', 'iron_56', 'uranium_238'],
     )

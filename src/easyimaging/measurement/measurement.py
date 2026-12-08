@@ -14,8 +14,8 @@ import numpy as np
 import plopp as pp
 import scipp as sc
 from easyscience import global_object
+from easyscience.base_classes import EasyBase
 from easyscience.base_classes import EasyList
-from easyscience.base_classes import NewBase
 from scipp import DimensionError
 from scipp import UnitError
 from scitiff import load_scitiff
@@ -27,22 +27,26 @@ from ..utils import _is_notebook
 from ..utils import _to_edges
 
 
-class Measurement(NewBase):
-    """Object responsible for managing and inspecting the **normalized** measurement data of a time-of-flight neutron imaging
-     experiment. This object can be created in 3 ways:
+class Measurement(EasyBase):
+    """The [`Measurement`][.] class is responsible for loading in, managing and inspecting the **normalized** measurement data
+    of a *time-of-flight* neutron imaging experiment. This object can be created in 3 ways:
 
     - by loading the data from a [SciTiff](https://scipp.github.io/scitiff/) file with the
      [from_scitiff][.from_scitiff] method.<br>
-     This is the recommended approach, as the [SciTiff](https://scipp.github.io/scitiff/) format natively contains all the
-     necessary metadata for the analysis of the measurement data.
-    - by directly providing a properly formatted [`sc.DataArray`][scipp.DataArray] to the constructor.<br>
-     This is mostly useful for when working directly in a reduction notebook.
-    - by loading from a regular .tiff stack file with the [from_tiff_stack][.from_tiff_stack] method.<br>
-     This method is provided to support older datasets that are not in the SciTiff format.
+     This is the **recommended approach**, as the [SciTiff](https://scipp.github.io/scitiff/) format *natively* contains all
+     the necessary **metadata** for the analysis of the measurement data.
+    - by directly providing a *properly* formatted [`sc.DataArray`][scipp.DataArray] to the constructor.<br>
+     This is *mostly* useful for when working directly in a reduction notebook.
+    - by loading from a **regular** .tiff stack file with the [from_tiff_stack][.from_tiff_stack] method.<br>
+     This method is provided to support *older* datasets that are not in the SciTiff format.
 
     Examples of all 3 methods are supplied below.
 
-    When the [Measurement][.] object is created, a mask is automatically applied to filter out non-finite values in the data.
+    For a **thorough** guide on how to *create* and *use* a [`Measurement`][.], see the tutorial:
+    [The **Measurement** class](../../../Tutorials/measurement).
+
+    When the [Measurement][.] object is created, a **mask** is *automatically* applied to filter out *non-finite* values in the
+    data.
 
     Example
     -------
@@ -706,10 +710,6 @@ class Measurement(NewBase):
             If ``value`` is not a string.
         ValueError
             If the new unique name is already in use.
-
-        Notes
-        -----
-        Setting a new unique name does not free up the old name.
         """
         return super().unique_name
 
@@ -861,10 +861,11 @@ class Measurement(NewBase):
         If `time-of-flight` is provided as a [Scipp](https://scipp.github.io/) variable scalar, the nearest time-of-flight
          frame in time will be plotted.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/image-plot.html) library for plotting.
+        This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/image-plot.html) library for plotting.
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-        See [plopp.plot][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.plot][] for *which* keyword arguments are available and *how* to use them.
 
         Parameters
         ----------
@@ -917,10 +918,12 @@ class Measurement(NewBase):
     def slicer_plot(self, **kwargs) -> None:
         """Launch an interactive slicer plot for exploring the 2d spatial measurement image data.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/slicer-plot.html) library for interactive slicing.
+        This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/slicer-plot.html) library for interactive
+        slicing.
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-        See [plopp.slicer][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.slicer][] for *which* keyword arguments are available and *how* to use them.
 
         Parameters
         ----------
@@ -952,11 +955,12 @@ class Measurement(NewBase):
     def spectrum_inspector(self, **kwargs) -> None:
         """Launch an interactive spectrum inspector plot for exploring the measurements time-of-flight spectrums.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/inspector-plot.html) library for interactive
+        This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/inspector-plot.html) library for interactive
          inspection.
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-        See [plopp.inspector][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.inspector][] for *which* keyword arguments are available and *how* to use them.
 
         Interactive controls
         --------
@@ -1010,12 +1014,13 @@ class Measurement(NewBase):
     def roi_creator(self, **kwargs) -> None:
         """Launch an interactive Region Of Interest (ROI) creator for defining regions of interest on the measurement data.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/roi-selector.html) library for interactive ROI
+        This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/roi-selector.html) library for interactive ROI
          creation. ROI's created with this method are automatically added to the [Measurement][..] object's
          [list of ROIs][..regions_of_interest].
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-        See [plopp.inspector][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.inspector][] for *which* keyword arguments are available and *how* to use them.
 
         Interactive controls
         --------
@@ -1253,10 +1258,11 @@ class Measurement(NewBase):
 
         If no ROI is provided, the spectrum is calculated over the entire measurement image stack.
 
-        This method uses the [plopp](https://scipp.github.io/plopp/plotting/line-plot.html) library for plotting.
+        This method uses the [`plopp`](https://scipp.github.io/plopp/plotting/line-plot.html) library for plotting.
 
-        To customize the plot appearance, additional keyword arguments can be passed to the underlying plopp plotting function.
-         See [plopp.plot][] for which keyword arguments are available and how to use them.
+        To **customize** the plot appearance, additional *optional* keyword arguments can be passed to the underlying `plopp`
+        plotting function.
+        See [plopp.plot][] for *which* keyword arguments are available and *how* to use them.
 
         Parameters
         ----------
