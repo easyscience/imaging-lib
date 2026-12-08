@@ -40,7 +40,7 @@ class TestNCrystal:
 
     @pytest.fixture
     def calculator(self, iron_lattice, sample_properties):
-        return NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties, d_cutoff=1.0)
+        return NCrystalCalculator(lattice=iron_lattice, sample_properties=sample_properties)
 
     def test_spectrum_follows_lattice_changes(self, sample_model):
         # When
@@ -80,9 +80,9 @@ class TestNCrystal:
         thick_properties = SampleProperties(sample_thickness=2.0, temperature=300.0)
         wavelengths = np.array([1.0, 2.0, 4.0, 5.0])
         # Then
-        thick_transmission = NCrystalCalculator(
-            lattice=iron_lattice, sample_properties=thick_properties, d_cutoff=1.0
-        ).calculate(wavelengths)
+        thick_transmission = NCrystalCalculator(lattice=iron_lattice, sample_properties=thick_properties).calculate(
+            wavelengths
+        )
         # Expect
         assert np.allclose(thick_transmission, calculator.calculate(wavelengths) ** 2)
 
@@ -102,7 +102,7 @@ class TestNCrystal:
         # Then
         for temperature in (10.0, 300.0, 600.0):
             sample_properties = SampleProperties(sample_thickness=1.0, temperature=temperature)
-            transmissions.append(NCrystalCalculator(iron_lattice, sample_properties, d_cutoff=1.0).calculate(wavelengths))
+            transmissions.append(NCrystalCalculator(iron_lattice, sample_properties).calculate(wavelengths))
         # Expect
         assert np.all(transmissions[0] > transmissions[1])
         assert np.all(transmissions[1] > transmissions[2])
@@ -118,18 +118,23 @@ class TestNCrystal:
     @pytest.mark.parametrize(
         'wavelengths', [np.arange(1.0, 6.0, 0.1), np.arange(4.0, 8.0, 0.1)], ids=['small_min', 'higgher_min']
     )
-    def test_dcutoff_affects_transmission(self, lattice, wavelengths):
+    def test_dcutoff_affects_transmission(self, lattice, wavelengths, monkeypatch):
         # When
         d_cutoff_low = 0.1
-        d_cutoff_high = 0.5 * np.min(wavelengths) * (1 - 1e-6)
+        calculator = NCrystalCalculator(
+            lattice=lattice, sample_properties=SampleProperties(sample_thickness=1.0, temperature=300.0)
+        )
+        transmission_high = calculator.calculate(wavelengths)  # The d-cutoff is set from the shortest wavelength
+        d_cutoff_high = calculator.scatter.info.hklDLower()
         # Then
-        transmission_low = NCrystalCalculator(
-            lattice=lattice, sample_properties=SampleProperties(sample_thickness=1.0, temperature=300.0), d_cutoff=d_cutoff_low
-        ).calculate(wavelengths)
-        transmission_high = NCrystalCalculator(
-            lattice=lattice,
-            sample_properties=SampleProperties(sample_thickness=1.0, temperature=300.0),
-            d_cutoff=d_cutoff_high,
-        ).calculate(wavelengths)
+        setup_material = calculator.setup_material
+        monkeypatch.setattr(
+            calculator,
+            'setup_material',
+            lambda lattice, sample_properties, d_cutoff: setup_material(lattice, sample_properties, d_cutoff=d_cutoff_low),
+        )
+        transmission_low = calculator.calculate(wavelengths)
         # Expect
+        assert d_cutoff_high == pytest.approx(0.5 * np.min(wavelengths), rel=1e-5)
+        assert calculator.scatter.info.hklDLower() == pytest.approx(d_cutoff_low)
         assert np.allclose(transmission_low, transmission_high)

@@ -1,7 +1,6 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
-import numbers
 
 import NCrystal as nc
 import numpy as np
@@ -14,17 +13,13 @@ from ..sample_properties import SampleProperties
 class NCrystalCalculator:
     """The NCrystal calculator for handling neutron scattering calculations."""
 
-    def __init__(self, lattice: Lattice, sample_properties: SampleProperties, d_cutoff: float):
+    def __init__(self, lattice: Lattice, sample_properties: SampleProperties):
         if not isinstance(lattice, Lattice):
             raise TypeError('lattice must be an instance of Lattice')
         if not isinstance(sample_properties, SampleProperties):
             raise TypeError('sample_properties must be an instance of SampleProperties')
-        if not isinstance(d_cutoff, numbers.Real):
-            raise TypeError('d_cutoff must be a float')
         self.lattice = lattice
         self.sample_properties = sample_properties
-        self.d_cutoff = d_cutoff
-        self.setup_material(self.lattice, self.sample_properties, self.d_cutoff)
 
     def setup_material(self, lattice, sample_properties, d_cutoff):
         material = nc.NCMATComposer()
@@ -69,6 +64,10 @@ class NCrystalCalculator:
         self.scatter = material.load(cfg_params=f'dcutoff={d_cutoff:.10g}')
 
     def calculate(self, wavelengths: np.ndarray):
+        # Cutoff d-planes which does not contribute to the spectrum.
+        # NCrystal only supports d-cutoffs in the interval [1e-3, 1e5] Å.
+        d_cutoff = 0.5 * np.min(wavelengths, initial=2e5) * (1 - 1e-6)
+        self.setup_material(self.lattice, self.sample_properties, d_cutoff)
         number_density = sc.scalar(self.scatter.info.getNumberDensity(), unit='1/angstrom^3')
         cross_sections = sc.array(
             values=self.scatter.scatter.xsect(wl=wavelengths) + self.scatter.absorption.xsect(wl=wavelengths),
