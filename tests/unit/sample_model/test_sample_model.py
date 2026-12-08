@@ -318,6 +318,11 @@ class TestSampleModel:
         with pytest.raises(ValueError, match='wavelengths must be a one-dimensional array or a single value'):
             sample_model.spectrum(wavelengths)
 
+    def test_spectrum_empty_array_raises(self, sample_model):
+        # When Then Expect
+        with pytest.raises(ValueError, match='wavelengths must not be empty'):
+            sample_model.spectrum(np.array([]))
+
     @pytest.mark.parametrize(
         'wavelengths',
         [
@@ -335,12 +340,12 @@ class TestSampleModel:
 
     @pytest.mark.parametrize(
         'wavelengths',
-        [[0.0, 1.0], [1.0, -2.0], np.array([2, 0])],
-        ids=['zero', 'negative', 'int_zero'],
+        [[0.0, 1.0], [1.0, -2.0], np.array([2, 0]), [1e-4, 2e-4]],
+        ids=['zero', 'negative', 'int_zero', 'below_min'],
     )
     def test_spectrum_non_positive_raises(self, sample_model, wavelengths):
         # When Then Expect
-        with pytest.raises(ValueError, match='wavelengths must be positive'):
+        with pytest.raises(ValueError, match='wavelengths must be greater than'):
             sample_model.spectrum(wavelengths)
 
     @pytest.mark.parametrize(
@@ -462,5 +467,5 @@ class TestSampleModel:
 
     def test_plot_invalid_wavelengths_raises(self, sample_model, plot_setup):
         # When Then Expect
-        with pytest.raises(ValueError, match='wavelengths must be positive'):
+        with pytest.raises(ValueError, match='wavelengths must be greater than'):
             sample_model.plot([-1.0, 1.0])

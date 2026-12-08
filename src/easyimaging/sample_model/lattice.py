@@ -544,9 +544,9 @@ class Lattice(ModelBase):
         list[list[float, float, float]]
             A list of the three 3-dimensional lattice vectors: ``[vector_a, vector_b, vector_c]``.
         """
-        a = float(self.length_a.value)
-        b = float(self.length_b.value)
-        c = float(self.length_c.value)
+        a = float(self.length_a.full_value.to(unit='angstrom').value)
+        b = float(self.length_b.full_value.to(unit='angstrom').value)
+        c = float(self.length_c.full_value.to(unit='angstrom').value)
         alpha = self._alpha.full_value.to(unit='rad').value
         beta = self._beta.full_value.to(unit='rad').value
         gamma = self._gamma.full_value.to(unit='rad').value
@@ -860,9 +860,15 @@ class Lattice(ModelBase):
         if len(self.atom_sites) == 0:
             raise LatticeError('Lattice must have at least one atom site to be a valid crystal structure.')
         positions = [[site.fract_a.value, site.fract_b.value, site.fract_c.value] for site in self.atom_sites]
-        identifying_labels = [
-            site.atom.enum_id + site.debye_temperature.full_value.to(unit='K').value for site in self.atom_sites
-        ]
+        labels = {}
+        identifying_labels = []
+        for i, site in enumerate(self.atom_sites):
+            key = (site.atom.enum_id, round(site.debye_temperature.full_value.to(unit='K').value, 6))
+            if key not in labels:
+                labels[key] = i
+                identifying_labels.append(i)
+            else:
+                identifying_labels.append(labels[key])
         try:
             spacegroup_dataset = spglib.spg.get_symmetry_dataset([self.lattice_vectors, positions, identifying_labels])
             if spacegroup_dataset is None:  # Remove when we can enforce spglib >= 3.0

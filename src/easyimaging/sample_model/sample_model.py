@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from easyscience import Parameter
     from easyscience.variable import DescriptorBase
 
+MIN_WAVELENGTH = 2.1e-3  # NCrystal has a minimum d-cutoff of 1e-3, so this is the lowest sensible wavelength in Å.
+
 
 class SampleModel(ModelBase):
     """The [`SampleModel`][.] class is the *main* model class of `EasyImaging`, containing a **full** description of the sample
@@ -362,6 +364,8 @@ class SampleModel(ModelBase):
         If a *single* value, a `np.ndarray` or a list/tuple of values is provided, the wavelengths will be **assumed** to be in
         units of Å.
 
+        The **minimum** *allowed* wavelength is 2.1e-3 Å.
+
         Warning
         -----
         *Most* other methods involving the `lattice` only raises a `LatticeWarning`, if the lattice contains *non*-standard
@@ -388,7 +392,9 @@ class SampleModel(ModelBase):
             If `wavelengths` is an array or sequence with elements of an invalid dtype (not real numbers).
         ValueError
             If `wavelengths` is not one-dimensional or a single value.<br>
-            If `wavelengths` contains negative or non-finite numbers.
+            If `wavelengths` contains non-finite numbers.<br>
+            If `wavelengths` contains values smaller than 2.1e-3 Å.<br>
+            If `wavelengths` is an empty `np.ndarray`, `sc.Variable` array or a `Sequence`.
         LatticeError
             If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
             If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
@@ -412,10 +418,12 @@ class SampleModel(ModelBase):
             raise ValueError('wavelengths must be a one-dimensional array or a single value')
         if not np.isdtype(internal_wavelengths.dtype, ('real floating', 'integral')):
             raise TypeError('wavelengths must be of a numeric type')
+        if len(internal_wavelengths) == 0:
+            raise ValueError('wavelengths must not be empty')
         if np.any(np.logical_not(np.isfinite(internal_wavelengths))):
             raise ValueError('wavelengths must not contain NaN or infinite values')
-        if np.any(internal_wavelengths <= 0):
-            raise ValueError('wavelengths must be positive')
+        if np.min(internal_wavelengths) < MIN_WAVELENGTH:
+            raise ValueError(f'wavelengths must be greater than {MIN_WAVELENGTH} Å')
         with warnings.catch_warnings():
             warnings.simplefilter('error', category=LatticeWarning)
             try:
@@ -427,7 +435,9 @@ class SampleModel(ModelBase):
                     'The atom site positions can be standardized with the `standardize_positions` method on the `Lattice` '
                     'object.'
                 )
-        d_cutoff = 0.5 * np.min(internal_wavelengths) * (1 - 1e-6)  # Cutoff d-planes which does not contribute to the spectrum
+        # Cutoff d-planes which does not contribute to the spectrum.
+        # NCrystal only supports d-cutoffs in the interval [1e-3, 1e5] Å.
+        d_cutoff = 0.5 * np.min(internal_wavelengths, initial=2e5) * (1 - 1e-6)
         self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties, d_cutoff=d_cutoff)
         calculated_spectrum = sc.array(dims=['t'], values=self.calculator.calculate(internal_wavelengths))
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
@@ -466,7 +476,9 @@ class SampleModel(ModelBase):
             If `wavelengths` is an array or sequence with elements of an invalid dtype (not real numbers).
         ValueError
             If `wavelengths` is not one-dimensional or a single value.<br>
-            If `wavelengths` contains negative or non-finite numbers.
+            If `wavelengths` contains non-finite numbers.<br>
+            If `wavelengths` contains values smaller than 2.1e-3 Å.<br>
+            If `wavelengths` is an empty `np.ndarray`, `sc.Variable` array or a `Sequence`.
         LatticeError
             If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
             If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic

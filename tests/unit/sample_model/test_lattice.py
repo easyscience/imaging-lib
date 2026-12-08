@@ -615,15 +615,31 @@ class TestLattice:
         with pytest.raises(LatticeError, match='at least one atom site'):
             lattice.display()
 
-    def test_lattice_vectors_cubic(self):
+    def test_display_with_mixed_length_units(self, atom_sites):
         # When
-        lattice = Lattice.cubic(length_a=3.0)
+        lattice = Lattice(length_a=3.0, length_b=3.0, length_c=3.0, atom_sites=atom_sites)
+        expected_page = lattice.display().page
         # Then
+        lattice.length_a.convert_unit('nm')
+        lattice.length_b.convert_unit('pm')
+        lattice.length_c.convert_unit('mm')
+        lattice.alpha.convert_unit('rad')
+        lattice.gamma.convert_unit('rad')
+        page = lattice.display().page
+        # Expect
+        assert page == expected_page
+
+    def test_lattice_vectors_shape_and_orientation(self, lattice):
+        # When Then
         vectors = lattice.lattice_vectors
         # Expect
-        assert np.allclose(vectors, [[3.0, 0.0, 0.0], [0.0, 3.0, 0.0], [0.0, 0.0, 3.0]])
+        assert len(vectors) == 3
+        assert all(len(vector) == 3 for vector in vectors)
+        vector_a, vector_b, vector_c = np.array(vectors)
+        assert vector_a[1] == 0.0 and vector_a[2] == 0.0  # a points along x
+        assert vector_b[2] == 0.0  # b lies in the xy-plane
 
-    def test_lattice_vectors_have_lattice_lengths_and_angles(self, lattice):
+    def test_lattice_vectors_lengths_and_angles(self, lattice):
         # When Then
         vector_a, vector_b, vector_c = np.array(lattice.lattice_vectors)
 
@@ -636,6 +652,64 @@ class TestLattice:
         assert np.isclose(angle_between(vector_b, vector_c), 80.0)  # alpha
         assert np.isclose(angle_between(vector_a, vector_c), 85.0)  # beta
         assert np.isclose(angle_between(vector_a, vector_b), 95.0)  # gamma
+
+    def test_lattice_vectors_cubic(self):
+        # When
+        lattice = Lattice.cubic(length_a=3.0)
+        # Then
+        vectors = lattice.lattice_vectors
+        # Expect
+        assert np.allclose(vectors, [[3.0, 0.0, 0.0], [0.0, 3.0, 0.0], [0.0, 0.0, 3.0]])
+
+    def test_lattice_vectors_hexagonal(self):
+        # When
+        lattice = Lattice.hexagonal(length_a=2.0, length_c=4.0)
+        # Then
+        vectors = lattice.lattice_vectors
+        # Expect
+        assert np.allclose(vectors, [[2.0, 0.0, 0.0], [-1.0, np.sqrt(3), 0.0], [0.0, 0.0, 4.0]])
+
+    def test_lattice_vectors_follow_parameter_changes(self, lattice):
+        # When
+        lattice.length_b = 5.0
+        lattice.gamma = 120.0
+        # Then
+        vector_b = lattice.lattice_vectors[1]
+        # Expect
+        assert np.allclose(vector_b, [-2.5, 5.0 * np.sqrt(3) / 2, 0.0])
+
+    def test_lattice_vectors_are_independent_of_units(self, lattice):
+        # When
+        expected_vectors = lattice.lattice_vectors
+        lattice.length_a.convert_unit('nm')
+        lattice.length_b.convert_unit('pm')
+        lattice.length_c.convert_unit('mm')
+        lattice.alpha.convert_unit('rad')
+        lattice.gamma.convert_unit('rad')
+        # Then
+        vectors = lattice.lattice_vectors
+        # Expect
+        assert lattice.length_a.unit == 'nm'
+        assert lattice.length_b.unit == 'pm'
+        assert lattice.length_c.unit == 'mm'
+        assert lattice.alpha.unit == 'rad'
+        assert lattice.beta.unit == 'deg'
+        assert lattice.gamma.unit == 'rad'
+        assert np.allclose(vectors, expected_vectors)
+
+    def test_spacegroup_with_mixed_length_units(self, atom_sites):
+        # When
+        lattice = Lattice(length_a=3.0, length_b=3.0, length_c=3.0, atom_sites=atom_sites)
+        original_spacegroup = lattice.spacegroup
+        # Then
+        lattice.length_a.convert_unit('nm')
+        lattice.length_b.convert_unit('pm')
+        lattice.length_c.convert_unit('mm')
+        lattice.alpha.convert_unit('rad')
+        lattice.gamma.convert_unit('rad')
+        spacegroup = lattice.spacegroup
+        # Expect
+        assert spacegroup == original_spacegroup
 
     def test_get_all_variables_contains_lattice_and_atom_site_variables(self, lattice, atom_sites):
         # When

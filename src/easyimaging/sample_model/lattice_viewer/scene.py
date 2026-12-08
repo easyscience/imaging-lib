@@ -215,7 +215,11 @@ def lattice_vector_arrows(lattice: Lattice) -> list[LatticeVectorArrow]:
         The arrows to draw.
     """
     vectors = np.array(lattice.lattice_vectors)
-    vector_lengths = np.array([lattice.length_a.value, lattice.length_b.value, lattice.length_c.value])
+    vector_lengths = np.array([
+        lattice.length_a.full_value.to(unit='angstrom').value,
+        lattice.length_b.full_value.to(unit='angstrom').value,
+        lattice.length_c.full_value.to(unit='angstrom').value,
+    ])
     # Overhang depends on the longest vector so that all lattice vectors are always clearly visible regardless of very askew
     # lattices.
     overhang = LATTICE_VECTOR_OVERHANG * vector_lengths.max()
