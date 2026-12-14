@@ -25,12 +25,12 @@ class NCrystalCalculator:
         material = nc.NCMATComposer()
         # Set up the NCrystal lattice
         # Ensure all lattice parameters are converted to the correct units for NCrystal
-        length_a = lattice.length_a.full_value.to(unit='Å').value
-        length_b = lattice.length_b.full_value.to(unit='Å').value
-        length_c = lattice.length_c.full_value.to(unit='Å').value
-        alpha = lattice.alpha.full_value.to(unit='deg').value
-        beta = lattice.beta.full_value.to(unit='deg').value
-        gamma = lattice.gamma.full_value.to(unit='deg').value
+        length_a = round(lattice.length_a.full_value.to(unit='Å').value, 10)
+        length_b = round(lattice.length_b.full_value.to(unit='Å').value, 10)
+        length_c = round(lattice.length_c.full_value.to(unit='Å').value, 10)
+        alpha = round(lattice.alpha.full_value.to(unit='deg').value, 10)
+        beta = round(lattice.beta.full_value.to(unit='deg').value, 10)
+        gamma = round(lattice.gamma.full_value.to(unit='deg').value, 10)
         _, spacegroup = lattice.spacegroup
         material.set_cellsg(a=length_a, b=length_b, c=length_c, alpha=alpha, beta=beta, gamma=gamma, spacegroup=spacegroup)
         # Fill it with the atoms. Ensure that identical atoms have identical labels.

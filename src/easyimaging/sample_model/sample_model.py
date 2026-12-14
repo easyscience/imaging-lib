@@ -338,7 +338,7 @@ class SampleModel(ModelBase):
         -----
         LatticeWarning
             If the `lattice` of the `SampleModel` is a valid crytallographic lattice, but has non-standard atomic positions for
-            that lattice. See [`standardize_positions`][....Lattice.standardize_positions].
+            that lattice. See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         return self.lattice.display()
 
@@ -397,9 +397,15 @@ class SampleModel(ModelBase):
             If `wavelengths` contains values smaller than 2.1e-3 Å.<br>
             If `wavelengths` is an empty `np.ndarray`, `sc.Variable` array or a `Sequence`.
         LatticeError
+            If the `lattice` of the `SampleModel` contains *no* atomic sites.<br>
             If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
             If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
-            positions for its spacegroup. See [`standardize_positions`][....Lattice.standardize_positions].
+            positions for its spacegroup.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors
+            for its spacegroup.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has a different amount of atomic
+            sites than its standard representation for it spacegroup.<br>
+            See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         if isinstance(wavelengths, np.ndarray):
             internal_wavelengths = wavelengths
@@ -433,9 +439,9 @@ class SampleModel(ModelBase):
                 raise LatticeError(
                     'Atom site positions do not match the standardized positions for the '
                     "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
-                    'The atom site positions can be standardized with the `standardize_positions` method on the `Lattice` '
+                    'The atom site positions can be standardized with the `standardize_lattice` method on the `Lattice` '
                     'object.'
-                )
+                ) from None
         self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties)
         calculated_spectrum = sc.array(dims=['t'], values=self.calculator.calculate(internal_wavelengths))
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
@@ -482,7 +488,7 @@ class SampleModel(ModelBase):
         LatticeError
             If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
             If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
-            positions for its spacegroup. See [`standardize_positions`][....Lattice.standardize_positions].
+            positions for its spacegroup. See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         if wavelengths is None:
             wavelengths = np.linspace(0.5, 8, 401)

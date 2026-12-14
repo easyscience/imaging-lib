@@ -9,6 +9,7 @@ import warnings
 from collections.abc import Sequence
 from math import cos
 from math import sin
+from typing import TYPE_CHECKING
 from typing import Any
 
 import numpy as np
@@ -23,6 +24,11 @@ from spglib.error import SpglibError
 from .atom_site import AtomSite
 from .lattice_viewer import plot_lattice
 
+if TYPE_CHECKING:
+    from spglib import Dataset as SpglibDataset
+
+    from .atoms import Atom
+
 
 class LatticeWarning(UserWarning):
     pass
@@ -33,6 +39,7 @@ class LatticeError(ValueError):
 
 
 INFINITESIMAL = 1e-3
+SYMMETRY_TOLERANCE = 0.01  # NCrystals hard-coded value
 
 
 class Lattice(ModelBase):
@@ -508,7 +515,8 @@ class Lattice(ModelBase):
     def spacegroup(self) -> tuple[str, int]:
         """The space group of the lattice.
 
-        The spacegroup is represented in Hermann-Mauguin notation and space group number.
+        The spacegroup is calculated with an **absolute** symmetry tolerance of 0.01 Å and it is represented in
+        *Hermann-Mauguin* notation and *international* space group number.
 
         Returns
         -------
@@ -518,13 +526,19 @@ class Lattice(ModelBase):
         Raises
         ------
         LatticeError
-            If the lattice structure is invalid and the space group cannot be determined.
+            If the lattice contains *no* atomic sites.<br>
+            If the lattice structure is *invalid* and the space group cannot be determined.
 
         Warns
         -----
         LatticeWarning
-            If the `Lattice` is a valid crytallographic lattice, but has non-standard atomic positions for its spacegroup.
-            See [`standardize_positions`][..standardize_positions].
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard atomic positions for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has a different amount of atomic sites than its
+            standard representation for it spacegroup.<br>
+            See [`standardize_lattice`][..standardize_lattice].
         """
         spacegroup_dataset = self._validate_lattice()
         spacegroup_symbol = spacegroup_dataset.international
@@ -622,49 +636,73 @@ class Lattice(ModelBase):
     def display_name(self, value: str):
         super(Lattice, type(self)).display_name.fset(self, value)
 
-    def standardize_positions(self) -> None:
+    def standardize_lattice(self) -> None:
         """
-        Standardize the positions of all atomic sites in the lattice according to its spacegroup.
+        Standardize the lattice according to its spacegroup.
 
-        This method shifts the fractional coordinates of all [AtomSite][....AtomSite] objects in the [Lattice][..] by a fixed
-        origin shift, determined by the spacegroup, to position them at their standardized positions for the calculated
-        spacegroup.
+        This method does 3 things to *standardize* the [Lattice][..] to the calculated [`spacegroup`][..spacegroup]:
+
+        1. It *updates* the lattice parameters (lengths **and** angles) with those of the standard representation of the
+        lattice's *spacegroup*.
+        2. It **adds**/**removes** [AtomSites][....AtomSite] as *necessary* to match the unit cell of the *standard* lattice.
+        3. It *shifts* the fractional coordinates of **all** [AtomSite][....AtomSite] objects in the [Lattice][..], to position
+        them at their *standardized* positions for the determined spacegroup.
 
         Example
         -------
         An example which shows exactly what this method does and why it is necessary, is given in the "Spacegroup and
         visualization of the `Lattice`" section of the tutorial: [The **SampleModel** class](../../../tutorials/sample_model).
 
+        Warning
+        -------
+        This method **replaces** all [`AtomSite`][....AtomSite] objects, **and** easyscience
+        [`Parameters`][easyscience.Parameter] in the [Lattice][..]. <br>
+        Any [**dependent**][easyscience.variable.Parameter.make_dependent_on] parameters will *need* to be made
+        dependent **again**, after standardization, and **all** custom [Parameter][easyscience.Parameter] `min`/`max` bounds
+        will *need* to be reapplied.
+
         Raises
         ------
         LatticeError
+            If the lattice contains no atomic sites.<br>
             If the lattice structure is invalid and the space group cannot be determined.<br>
-            If any of the lattice's atomic sites' have dependent parameters which prevent standardization.
         """
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore', category=LatticeWarning)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always', category=LatticeWarning)
             spacegroup_dataset = self._validate_lattice()
-        origin_shift = spacegroup_dataset.origin_shift
-        if not origin_shift.any():
-            return  # No origin shift needed, positions are already standardized
-        fractional_coordinates = np.array(['fract_a', 'fract_b', 'fract_c'])
-        reduced_coordinates = fractional_coordinates[origin_shift != 0]
-        reduced_origin_shifts = origin_shift[origin_shift != 0]
-        # Check if any atom site has dependent parameters that would prevent standardization
-        for atom_site in self.atom_sites:
-            for fract in reduced_coordinates:
-                param = getattr(atom_site, fract)
-                if not param.independent:
-                    raise LatticeError(
-                        f'Cannot standardize lattice due to the `{fract}` coordinate of {atom_site.display_name} since it is a'
-                        ' dependent parameter. Please make it independent with the `make_independent` method '
-                        'and try again.'
-                    )
-        for atom_site in self.atom_sites:
-            # The atom_site fract setters wrap around the unit cell
-            for i, fract in enumerate(reduced_coordinates):
-                param = getattr(atom_site, fract)
-                setattr(atom_site, fract, param.value + reduced_origin_shifts[i])
+        if not any(issubclass(warning.category, LatticeWarning) for warning in caught):
+            return
+        # Overwrite the lattice vectors
+        lattice_vectors = spacegroup_dataset.std_lattice
+        length_a, length_b, length_c = np.linalg.norm(lattice_vectors, axis=1)
+        self._length_a = self._create_length_parameter(round(length_a, 10), 'a')
+        self._length_b = self._create_length_parameter(round(length_b, 10), 'b')
+        self._length_c = self._create_length_parameter(round(length_c, 10), 'c')
+        alpha_rad = np.arccos(np.dot(lattice_vectors[1], lattice_vectors[2]) / (length_b * length_c))
+        beta_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[2]) / (length_a * length_c))
+        gamma_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[1]) / (length_a * length_b))
+        alpha = round(np.degrees(alpha_rad), 10)
+        beta = round(np.degrees(beta_rad), 10)
+        gamma = round(np.degrees(gamma_rad), 10)
+        self._alpha = self._create_angle_parameter(alpha, 'alpha')
+        self._beta = self._create_angle_parameter(beta, 'beta')
+        self._gamma = self._create_angle_parameter(gamma, 'gamma')
+        # Refill the atom sites
+        unique_species, _ = self._atom_site_labels()
+        species_id = spacegroup_dataset.std_types
+        atom_sites = []
+        for i, label in enumerate(species_id):
+            atom, debye_temperature = unique_species[label]
+            xyz = spacegroup_dataset.std_positions[i]
+            atom_sites.append(
+                AtomSite(atom=atom, fract_a=xyz[0], fract_b=xyz[1], fract_c=xyz[2], debye_temperature=debye_temperature)
+            )
+        self._atom_sites = EasyList(
+            *atom_sites,
+            protected_types=AtomSite,
+            unique_name=global_object.generate_unique_name(f'{self.unique_name}_atom_sites'),
+        )
+        self._atom_sites._default_unique_name = True  # This gets set to False by the super init
 
     def get_all_variables(self) -> list[DescriptorBase]:
         """
@@ -813,13 +851,19 @@ class Lattice(ModelBase):
         Raises
         ------
         LatticeError
-            If the lattice structure is invalid and therefore cannot be displayed.
+            If the lattice contains *no* atomic sites.<br>
+            If the lattice structure is *invalid* and therefore cannot be displayed.
 
         Warns
         -----
         LatticeWarning
-            If the `Lattice` is a valid crytallographic lattice, but has non-standard atomic positions for that lattice.
-            See [`standardize_positions`][..standardize_positions].
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard atomic positions for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has a different amount of atomic sites than its
+            standard representation for it spacegroup.<br>
+            See [`standardize_lattice`][..standardize_lattice].
         """
         self._validate_lattice()
         return plot_lattice(self)
@@ -855,22 +899,30 @@ class Lattice(ModelBase):
         parameter._default_unique_name = True  # This gets set to False by the super init
         return parameter
 
-    def _validate_lattice(self) -> str:
-        """Returns the str to make it usable in the spacegroup property."""
+    def _atom_site_labels(self) -> tuple[dict[tuple[Atom, float], int], list[int]]:
+        unique_species = {}
+        species_id = []
+        for i, site in enumerate(self.atom_sites):
+            key = (site.atom, round(site.debye_temperature.full_value.to(unit='K').value, 6))
+            if key not in unique_species:
+                unique_species[key] = i
+                species_id.append(i)
+            else:
+                species_id.append(unique_species[key])
+        reverse_unique_species = {v: k for k, v in unique_species.items()}
+        return reverse_unique_species, species_id
+
+    def _validate_lattice(self) -> SpglibDataset:
         if len(self.atom_sites) == 0:
             raise LatticeError('Lattice must have at least one atom site to be a valid crystal structure.')
+
         positions = [[site.fract_a.value, site.fract_b.value, site.fract_c.value] for site in self.atom_sites]
-        labels = {}
-        identifying_labels = []
-        for i, site in enumerate(self.atom_sites):
-            key = (site.atom.enum_id, round(site.debye_temperature.full_value.to(unit='K').value, 6))
-            if key not in labels:
-                labels[key] = i
-                identifying_labels.append(i)
-            else:
-                identifying_labels.append(labels[key])
+        _, identifying_labels = self._atom_site_labels()
         try:
-            spacegroup_dataset = spglib.spg.get_symmetry_dataset([self.lattice_vectors, positions, identifying_labels])
+            spacegroup_dataset = spglib.spg.get_symmetry_dataset(
+                [self.lattice_vectors, positions, identifying_labels],
+                symprec=SYMMETRY_TOLERANCE,  # NCrystal tolerance
+            )
             if spacegroup_dataset is None:  # Remove when we can enforce spglib >= 3.0
                 raise SpglibError(spglib.error.get_error_message())
         except SpglibError as e:
@@ -878,13 +930,27 @@ class Lattice(ModelBase):
                 'Invalid lattice structure. Check your lattice parameters, angles and atom sites.\n'
                 'More information may be provided by the spglib error message above.'
             ) from e
-        sorted_positions = np.sort(np.array(positions), axis=0)
-        sorted_std_positions = np.sort(spacegroup_dataset.std_positions, axis=0)
-        if not np.allclose(sorted_positions, sorted_std_positions):
+
+        origin_shift = (spacegroup_dataset.origin_shift + 0.5) % 1.0 - 0.5  # Wrap into [-0.5, 0.5) range
+        if not np.linalg.norm(origin_shift) < SYMMETRY_TOLERANCE:
             warnings.warn(
                 'Atom site positions do not match the standardized positions for this '
                 "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
-                'The atom site positions can be standardized with the `standardize_positions` method.',
+                'The atom site positions can be standardized with the `standardize_lattice` method.',
+                LatticeWarning,
+            )
+        if len(spacegroup_dataset.std_types) != len(self.atom_sites):
+            warnings.warn(
+                'The lattice contains a different number of atoms than the standard unit cell for '
+                "this lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                'The atom sites can be standardized with the `standardize_lattice` method.',
+                LatticeWarning,
+            )
+        if not np.allclose(spacegroup_dataset.std_lattice, np.array(self.lattice_vectors), rtol=0, atol=1e-12):
+            warnings.warn(
+                'The lattice vectors do not match the standardized lattice vectors for this '
+                "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                'The lattice vectors can be standardized with the `standardize_lattice` method.',
                 LatticeWarning,
             )
         return spacegroup_dataset

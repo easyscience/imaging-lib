@@ -91,7 +91,7 @@ class TestNCrystalCalculator:
         # When
         calculator = NCrystalCalculator(lattice=non_standard_hcp_lattice, sample_properties=sample_properties)
         # Then
-        non_standard_hcp_lattice.standardize_positions()
+        non_standard_hcp_lattice.standardize_lattice()
         transmission = calculator.calculate(np.array([1.0, 2.0]))
         # Expect
         assert np.all(np.isfinite(transmission))
@@ -123,8 +123,19 @@ class TestNCrystalCalculator:
                 ),
                 {'spacegroup': 216, 'a': 5.65, 'b': 5.65, 'c': 5.65, 'alpha': 90.0, 'beta': 90.0, 'gamma': 90.0, 'n_atoms': 8},
             ),
+            (
+                # beta is not fixed by the symmetry, so it must reach NCrystal unrounded
+                lambda: Lattice(
+                    length_a=3.0,
+                    length_b=4.0,
+                    length_c=5.0,
+                    beta=105.123,
+                    atom_sites=[AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=400.0)],
+                ),
+                {'spacegroup': 10, 'a': 3.0, 'b': 4.0, 'c': 5.0, 'alpha': 90.0, 'beta': 105.123, 'gamma': 90.0, 'n_atoms': 1},
+            ),
         ],
-        ids=['bcc', 'hcp', 'zincblende'],
+        ids=['bcc', 'hcp', 'zincblende', 'monoclinic'],
     )
     def test_setup_material_crystal_structure(self, lattice_factory, expected_structure, sample_properties):
         # When
@@ -143,29 +154,25 @@ class TestNCrystalCalculator:
     def test_setup_material_converts_lattice_units(self, sample_properties):
         # When
         sites = [
-            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=400.0),
-            AtomSite(atom=Atoms.Fe, fract_a=0.5, fract_b=0.5, fract_c=0.5, debye_temperature=400.0),
+            AtomSite(atom=Atoms.Mg, fract_a=1 / 3, fract_b=2 / 3, fract_c=0.25, debye_temperature=300.0),
+            AtomSite(atom=Atoms.Mg, fract_a=2 / 3, fract_b=1 / 3, fract_c=0.75, debye_temperature=300.0),
         ]
-        lattice = Lattice(length_a=2.87, length_b=2.87, length_c=2.87, atom_sites=sites)
-        for length in (lattice.length_a, lattice.length_b, lattice.length_c):
-            length.convert_unit('nm')
-        for angle in (lattice.alpha, lattice.beta, lattice.gamma):
-            angle.convert_unit('rad')
+        lattice = Lattice(length_a=3.21, length_b=3.21, length_c=5.21, gamma=120.0, atom_sites=sites)
+        # Converted back to Å and degrees these become 3.2099999999999995 and 119.99999999999999, which NCrystal rejects
+        # for a hexagonal spacegroup unless they are rounded
+        lattice.length_b.convert_unit('nm')
+        lattice.gamma.convert_unit('rad')
         calculator = NCrystalCalculator(lattice=lattice, sample_properties=sample_properties)
         # Then
         calculator.setup_material(lattice, sample_properties, d_cutoff=D_CUTOFF)
         structure = calculator.scatter.info.structure_info
         # Expect
-        assert structure['spacegroup'] == 229
-        for key in ('a', 'b', 'c'):
-            assert structure[key] == pytest.approx(2.87)
-        for key in ('alpha', 'beta', 'gamma'):
-            assert structure[key] == pytest.approx(90.0)
+        assert structure['spacegroup'] == 194
+        assert structure['b'] == structure['a'] == pytest.approx(3.21)
+        assert structure['gamma'] == pytest.approx(120.0)
         # Checking that the parameters are still converted on the Lattice
-        for length in (lattice.length_a, lattice.length_b, lattice.length_c):
-            assert length.value == pytest.approx(0.287)  # 2.87 Å converted to nm
-        for angle in (lattice.alpha, lattice.beta, lattice.gamma):
-            assert angle.value == pytest.approx(np.pi / 2)  # 90° converted to rad
+        assert lattice.length_b.value == pytest.approx(0.321)  # 3.21 Å converted to nm
+        assert lattice.gamma.value == pytest.approx(2 * np.pi / 3)  # 120° converted to rad
 
     def test_setup_material_temperature(self, iron_lattice):
         # When

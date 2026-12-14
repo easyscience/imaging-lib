@@ -18,6 +18,7 @@ from easyimaging.sample_model import SampleProperties
 from easyimaging.sample_model.crystals import body_centered_cubic
 from easyimaging.sample_model.crystals import face_centered_cubic
 from easyimaging.sample_model.crystals import hexagonal_close_packed
+from easyimaging.sample_model.crystals import zincblende
 from easyimaging.sample_model.lattice import LatticeError
 from easyimaging.sample_model.lattice import LatticeWarning
 
@@ -406,16 +407,119 @@ class TestSampleModel:
         with pytest.warns(LatticeWarning):  # The warning is not permanently turned into an error
             non_standard_hcp_lattice.spacegroup
 
-    def test_spectrum_after_standardizing_positions(self, non_standard_hcp_lattice, sample_properties):
+    @pytest.mark.parametrize(
+        'lattice, offset',
+        [
+            (
+                hexagonal_close_packed(length_a=3.209364512345678, length_c=5.21, atom=Atoms.Mg, debye_temperature=300.0),
+                (0.2, 0.1, 0.3),
+            ),
+            (body_centered_cubic(length_a=IRON_LENGTH_A, atom=Atoms.Fe, debye_temperature=400.0), (0.0, 0.5, 0.0)),
+            (
+                Lattice(
+                    length_a=5.65,
+                    length_b=5.65,
+                    length_c=5.65,
+                    atom_sites=sorted(
+                        zincblende(
+                            length_a=5.65, atom1=Atoms.Ga, atom2=Atoms.As, debye_temperature1=300.0, debye_temperature2=250.0
+                        ).atom_sites,
+                        key=lambda site: site.atom.name != 'Ga',
+                    ),
+                ),
+                (0.2, -0.1, -0.3),
+            ),
+        ],
+        ids=[
+            'valid_angles_from_rounded_lengths',
+            'standard_positions_belong_to_wrong_atoms',
+            'standardized_cell_orders_species_differently',
+        ],
+    )
+    def test_spectrum_standardize_shifted_lattice(self, lattice, offset, sample_properties):
         # When
-        lattice = non_standard_hcp_lattice
-        reference_lattice = hexagonal_close_packed(length_a=3.21, length_c=5.21, atom=Atoms.Mg, debye_temperature=300.0)
-        wavelengths = np.linspace(1.0, 8.0, 15)
+        wavelengths = np.linspace(1.0, 8.0, 81)
+        sample_model = SampleModel(lattice=lattice, sample_properties=sample_properties)
+        reference = sample_model.spectrum(wavelengths)
+        for site in lattice.atom_sites:
+            site.fract_a = site.fract_a.value + offset[0]
+            site.fract_b = site.fract_b.value + offset[1]
+            site.fract_c = site.fract_c.value + offset[2]
         # Then
-        lattice.standardize_positions()
-        spectrum = SampleModel(lattice=lattice, sample_properties=sample_properties).spectrum(wavelengths)
+        with pytest.raises(LatticeError, match='do not match the standardized positions'):
+            sample_model.spectrum([1.0, 2.0])
+        lattice.standardize_lattice()
+        spectrum = sample_model.spectrum(wavelengths)
         # Expect
-        reference = SampleModel(lattice=reference_lattice, sample_properties=sample_properties).spectrum(wavelengths)
+        assert np.allclose(spectrum.values, reference.values)
+
+    def test_spectrum_standardize_primitive_cell(self, lattice, sample_properties):
+        # When
+        # The primitive cell holds 1 atom, while the standard cell holds 2
+        primitive_length = IRON_LENGTH_A * np.sqrt(3) / 2
+        primitive_angle = np.degrees(np.arccos(-1 / 3))
+        site = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=400.0)
+        primitive_lattice = Lattice(
+            length_a=primitive_length,
+            length_b=primitive_length,
+            length_c=primitive_length,
+            alpha=primitive_angle,
+            beta=primitive_angle,
+            gamma=primitive_angle,
+            atom_sites=[site],
+        )
+        sample_model = SampleModel(lattice=primitive_lattice, sample_properties=sample_properties)
+        wavelengths = np.linspace(1.0, 8.0, 81)
+        reference = SampleModel(lattice=lattice, sample_properties=sample_properties).spectrum(wavelengths)
+        # Then
+        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
+            sample_model.spectrum([1.0, 2.0])
+        primitive_lattice.standardize_lattice()
+        spectrum = sample_model.spectrum(wavelengths)
+        # Expect
+        assert np.allclose(spectrum.values, reference.values)
+
+    def test_spectrum_standardize_inexact_angle(self, lattice, sample_properties):
+        # When
+        sites = [
+            AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=400.0),
+            AtomSite(atom=Atoms.Fe, fract_a=0.5, fract_b=0.5, fract_c=0.5, debye_temperature=400.0),
+        ]
+        inexact_lattice = Lattice(
+            length_a=IRON_LENGTH_A, length_b=IRON_LENGTH_A, length_c=IRON_LENGTH_A, gamma=90.004, atom_sites=sites
+        )
+        with pytest.warns(LatticeWarning, match='The lattice vectors do not match the standardized lattice vectors'):
+            assert inexact_lattice.spacegroup == ('Im-3m', 229)  # The lattice is still BCC iron
+        wavelengths = np.linspace(1.0, 8.0, 81)
+        sample_model = SampleModel(lattice=inexact_lattice, sample_properties=sample_properties)
+        reference = SampleModel(lattice=lattice, sample_properties=sample_properties).spectrum(wavelengths)
+        # Then
+        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
+            sample_model.spectrum([1.0, 2.0])
+        inexact_lattice.standardize_lattice()
+        spectrum = sample_model.spectrum(wavelengths)
+        # Expect
+        assert np.allclose(spectrum.values, reference.values)
+
+    def test_spectrum_standardize_inexact_length(self, sample_properties):
+        # When
+        exact_lattice = hexagonal_close_packed(length_a=3.21, length_c=5.21, atom=Atoms.Mg, debye_temperature=300.0)
+        sites = [
+            AtomSite(atom=Atoms.Mg, fract_a=1 / 3, fract_b=2 / 3, fract_c=0.25, debye_temperature=300.0),
+            AtomSite(atom=Atoms.Mg, fract_a=2 / 3, fract_b=1 / 3, fract_c=0.75, debye_temperature=300.0),
+        ]
+        inexact_lattice = Lattice(length_a=3.21, length_b=3.21 * (1 + 1e-6), length_c=5.21, gamma=120.0, atom_sites=sites)
+        with pytest.warns(LatticeWarning, match='The lattice vectors do not match the standardized lattice vectors'):
+            assert inexact_lattice.spacegroup == ('P6_3/mmc', 194)  # The lattice is still HCP
+        wavelengths = np.linspace(1.0, 8.0, 81)
+        sample_model = SampleModel(lattice=inexact_lattice, sample_properties=sample_properties)
+        reference = SampleModel(lattice=exact_lattice, sample_properties=sample_properties).spectrum(wavelengths)
+        # Then
+        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
+            sample_model.spectrum([1.0, 2.0])
+        inexact_lattice.standardize_lattice()
+        spectrum = sample_model.spectrum(wavelengths)
+        # Expect
         assert np.allclose(spectrum.values, reference.values)
 
     # plot

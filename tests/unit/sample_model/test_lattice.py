@@ -10,6 +10,7 @@ from easyscience.variable.parameter_dependency_resolver import resolve_all_param
 
 from easyimaging.sample_model.atom_site import AtomSite
 from easyimaging.sample_model.atoms import Atoms
+from easyimaging.sample_model.crystals import body_centered_cubic
 from easyimaging.sample_model.lattice import INFINITESIMAL
 from easyimaging.sample_model.lattice import Lattice
 from easyimaging.sample_model.lattice import LatticeError
@@ -465,10 +466,10 @@ class TestLattice:
         'method',
         [
             lambda lattice: lattice.spacegroup,
-            lambda lattice: lattice.standardize_positions(),
+            lambda lattice: lattice.standardize_lattice(),
             lambda lattice: lattice.display(),
         ],  # The three methods which uses _validate_lattice, tested through the public API.
-        ids=['spacegroup', 'standardize_positions', 'display'],
+        ids=['spacegroup', 'standardize_lattice', 'display'],
     )
     def test_overlapping_atom_sites_raises(self, method, old_error_handling, monkeypatch):
         # When
@@ -486,10 +487,10 @@ class TestLattice:
         'method',
         [
             lambda lattice: lattice.spacegroup,
-            lambda lattice: lattice.standardize_positions(),
+            lambda lattice: lattice.standardize_lattice(),
             lambda lattice: lattice.display(),
         ],  # The three methods which uses _validate_lattice, tested through the public API.
-        ids=['spacegroup', 'standardize_positions', 'display'],
+        ids=['spacegroup', 'standardize_lattice', 'display'],
     )
     def test_invalid_lattice_angles_raises(self, method):
         # When
@@ -526,11 +527,11 @@ class TestLattice:
             warnings.simplefilter('error', category=LatticeWarning)
             lattice.spacegroup
 
-    def test_standardize_positions(self, non_standard_hcp_lattice):
+    def test_standardize_lattice(self, non_standard_hcp_lattice):
         # When
         lattice = non_standard_hcp_lattice
         # Then
-        lattice.standardize_positions()
+        lattice.standardize_lattice()
         spacegroup = lattice.spacegroup
         # Expect
         positions = sorted(
@@ -540,64 +541,34 @@ class TestLattice:
         assert positions == sorted([(round(1 / 3, 6), round(2 / 3, 6), 0.25), (round(2 / 3, 6), round(1 / 3, 6), 0.75)])
         assert spacegroup == ('P6_3/mmc', 194)
 
-    def test_standardize_positions_does_not_warn(self, non_standard_hcp_lattice):
+    def test_standardize_lattice_does_not_warn(self, non_standard_hcp_lattice):
         # When Then Expect
         with warnings.catch_warnings():
             warnings.simplefilter('error', category=LatticeWarning)
-            non_standard_hcp_lattice.standardize_positions()  # Fixing the positions should not warn about them
+            non_standard_hcp_lattice.standardize_lattice()  # Fixing the lattice should not warn about it
 
-    def test_standardize_positions_already_standard_is_unchanged(self, atom_sites):
+    def test_standardize_lattice_within_ncrystal_tolerance_is_unchanged(self):
         # When
-        lattice = Lattice.cubic(length_a=3.0, atom_sites=atom_sites)
-        # Then
-        lattice.standardize_positions()
-        # Expect
-        assert [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites] == [
-            (0.0, 0.0, 0.0),
-            (0.5, 0.5, 0.5),
-        ]
-
-    def test_standardize_positions_dependent_parameter_raises(self, non_standard_hcp_lattice):
-        # When
-        lattice = non_standard_hcp_lattice
-        first_site, second_site = lattice.atom_sites
+        lattice = body_centered_cubic(length_a=2.87, atom=Atoms.Fe, debye_temperature=400.0)
+        # NCrystal accepts these positions, so there is nothing to standardize. spglib reports the origin shift as 0.997
+        # along c, which is only within the tolerance once wrapped around the cell
+        for site in lattice.atom_sites:
+            site.fract_a = site.fract_a.value + 0.0
+            site.fract_b = site.fract_b.value + 0.0
+            site.fract_c = site.fract_c.value + 0.003
         original_positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
         # Then
-        # 'fract_c + 0.5' keeps the value at 0.5, so the structure (and its shift along c) is unchanged
-        second_site.fract_c.make_dependent_on('fract_c + 0.5', {'fract_c': first_site.fract_c})
-        with pytest.raises(
-            LatticeError, match='Cannot standardize lattice due to the `fract_c` coordinate of .* dependent parameter'
-        ):
-            lattice.standardize_positions()
+        lattice.standardize_lattice()
+        new_positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
         # Expect
-        positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
-        assert positions == original_positions
+        assert new_positions == original_positions
 
-    def test_standardize_positions_dependent_parameter_not_shifted_dont_raise(self):
-        # When
-        # A valid HCP structure, whose origin only differs from the standard setting of P6_3/mmc in the ab-plane
-        first_site = AtomSite(atom=Atoms.Mg, fract_a=0.0, fract_b=0.0, fract_c=0.25, debye_temperature=300.0)
-        second_site = AtomSite(atom=Atoms.Mg, fract_a=1 / 3, fract_b=2 / 3, fract_c=0.75, debye_temperature=300.0)
-        lattice = Lattice.hexagonal(length_a=3.21, length_c=5.21, atom_sites=[first_site, second_site])
-        second_site.fract_c.make_dependent_on('fract_c + 0.5', {'fract_c': first_site.fract_c})
-        # Then
-        lattice.standardize_positions()
-        # Expect
-        positions = [(site.fract_a.value, site.fract_b.value, site.fract_c.value) for site in lattice.atom_sites]
-        assert positions == [pytest.approx((1 / 3, 2 / 3, 0.25)), pytest.approx((2 / 3, 1 / 3, 0.75))]
-        with warnings.catch_warnings():
-            warnings.simplefilter('error', category=LatticeWarning)
-            assert lattice.spacegroup == ('P6_3/mmc', 194)
-        assert not second_site.fract_c.independent
-        first_site.fract_c = 0.2
-        assert second_site.fract_c.value == pytest.approx(0.7)  # The dependency still works
-
-    def test_standardize_positions_no_atom_sites_raises(self):
+    def test_standardize_lattice_no_atom_sites_raises(self):
         # When
         lattice = Lattice.cubic(length_a=3.0)
         # Then Expect
         with pytest.raises(LatticeError, match='at least one atom site'):
-            lattice.standardize_positions()
+            lattice.standardize_lattice()
 
     def test_display(self, atom_sites):
         # When
