@@ -672,37 +672,45 @@ class Lattice(ModelBase):
             spacegroup_dataset = self._validate_lattice()
         if not any(issubclass(warning.category, LatticeWarning) for warning in caught):
             return
-        # Overwrite the lattice vectors
-        lattice_vectors = spacegroup_dataset.std_lattice
-        length_a, length_b, length_c = np.linalg.norm(lattice_vectors, axis=1)
-        self._length_a = self._create_length_parameter(round(length_a, 10), 'a')
-        self._length_b = self._create_length_parameter(round(length_b, 10), 'b')
-        self._length_c = self._create_length_parameter(round(length_c, 10), 'c')
-        alpha_rad = np.arccos(np.dot(lattice_vectors[1], lattice_vectors[2]) / (length_b * length_c))
-        beta_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[2]) / (length_a * length_c))
-        gamma_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[1]) / (length_a * length_b))
-        alpha = round(np.degrees(alpha_rad), 10)
-        beta = round(np.degrees(beta_rad), 10)
-        gamma = round(np.degrees(gamma_rad), 10)
+        length_a, length_b, length_c, alpha, beta, gamma, atom_site_list = self._standard_lattice(spacegroup_dataset)
+        self._length_a = self._create_length_parameter(length_a, 'a')
+        self._length_b = self._create_length_parameter(length_b, 'b')
+        self._length_c = self._create_length_parameter(length_c, 'c')
         self._alpha = self._create_angle_parameter(alpha, 'alpha')
         self._beta = self._create_angle_parameter(beta, 'beta')
         self._gamma = self._create_angle_parameter(gamma, 'gamma')
-        # Refill the atom sites
-        unique_species, _ = self._atom_site_labels()
-        species_id = spacegroup_dataset.std_types
-        atom_sites = []
-        for i, label in enumerate(species_id):
-            atom, debye_temperature = unique_species[label]
-            xyz = spacegroup_dataset.std_positions[i]
-            atom_sites.append(
-                AtomSite(atom=atom, fract_a=xyz[0], fract_b=xyz[1], fract_c=xyz[2], debye_temperature=debye_temperature)
-            )
+        atom_sites = [
+            AtomSite(atom=site[0], fract_a=site[1], fract_b=site[2], fract_c=site[3], debye_temperature=site[4])
+            for site in atom_site_list
+        ]
         self._atom_sites = EasyList(
             *atom_sites,
             protected_types=AtomSite,
             unique_name=global_object.generate_unique_name(f'{self.unique_name}_atom_sites'),
         )
         self._atom_sites._default_unique_name = True  # This gets set to False by the super init
+
+    def _standard_lattice(
+        self, spacegroup_dataset
+    ) -> tuple[float, float, float, float, float, float, list[tuple[Atom, float, float, float, float]]]:
+        # Calculate the standard lattice parameters
+        lattice_vectors = spacegroup_dataset.std_lattice
+        length_a, length_b, length_c = np.linalg.norm(lattice_vectors, axis=1)
+        alpha_rad = np.arccos(np.dot(lattice_vectors[1], lattice_vectors[2]) / (length_b * length_c))
+        beta_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[2]) / (length_a * length_c))
+        gamma_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[1]) / (length_a * length_b))
+        alpha = round(np.degrees(alpha_rad), 10)
+        beta = round(np.degrees(beta_rad), 10)
+        gamma = round(np.degrees(gamma_rad), 10)
+        # Calculate the standard atomic sites
+        unique_species, _ = self._atom_site_labels()
+        species_id = spacegroup_dataset.std_types
+        atom_sites = []
+        for i, label in enumerate(species_id):
+            atom, debye_temperature = unique_species[label]
+            xyz = spacegroup_dataset.std_positions[i]
+            atom_sites.append((atom, xyz[0], xyz[1], xyz[2], debye_temperature))
+        return round(length_a, 10), round(length_b, 10), round(length_c, 10), alpha, beta, gamma, atom_sites
 
     def get_all_variables(self) -> list[DescriptorBase]:
         """

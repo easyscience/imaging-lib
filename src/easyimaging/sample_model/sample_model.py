@@ -18,7 +18,6 @@ from easyimaging.utils.jupyter_notebook_utilities import _is_notebook
 
 from .calculators import NCrystalCalculator
 from .lattice import Lattice
-from .lattice import LatticeError
 from .lattice import LatticeWarning
 from .sample_properties import SampleProperties
 
@@ -75,6 +74,7 @@ class SampleModel(ModelBase):
         super().__init__(unique_name=unique_name, display_name=display_name)
         self._lattice = lattice
         self._sample_properties = sample_properties
+        self._fitting = False
 
     @property
     def lattice(self) -> Lattice:
@@ -421,27 +421,27 @@ class SampleModel(ModelBase):
         else:
             raise TypeError('wavelengths must be a np.ndarray, a sc.Variable array, a Sequence of values, or a real number')
         internal_wavelengths = np.atleast_1d(internal_wavelengths)
-        if internal_wavelengths.ndim > 1:
-            raise ValueError('wavelengths must be a one-dimensional array or a single value')
-        if not np.isdtype(internal_wavelengths.dtype, ('real floating', 'integral')):
-            raise TypeError('wavelengths must be of a numeric type')
-        if len(internal_wavelengths) == 0:
-            raise ValueError('wavelengths must not be empty')
-        if np.any(np.logical_not(np.isfinite(internal_wavelengths))):
-            raise ValueError('wavelengths must not contain NaN or infinite values')
-        if np.min(internal_wavelengths) < MIN_WAVELENGTH:
-            raise ValueError(f'wavelengths must be greater than {MIN_WAVELENGTH} Å')
-        with warnings.catch_warnings():
-            warnings.simplefilter('error', category=LatticeWarning)
-            try:
+        # Skip validation checks if we are in fitting mode
+        if not self._fitting:
+            if internal_wavelengths.ndim > 1:
+                raise ValueError('wavelengths must be a one-dimensional array or a single value')
+            if not np.isdtype(internal_wavelengths.dtype, ('real floating', 'integral')):
+                raise TypeError('wavelengths must be of a numeric type')
+            if len(internal_wavelengths) == 0:
+                raise ValueError('wavelengths must not be empty')
+            if np.any(np.logical_not(np.isfinite(internal_wavelengths))):
+                raise ValueError('wavelengths must not contain NaN or infinite values')
+            if np.min(internal_wavelengths) < MIN_WAVELENGTH:
+                raise ValueError(f'wavelengths must be greater than {MIN_WAVELENGTH} Å')
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter('always', category=LatticeWarning)
                 self.lattice._validate_lattice()
-            except LatticeWarning:
-                raise LatticeError(
-                    'Atom site positions do not match the standardized positions for the '
-                    "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
-                    'The atom site positions can be standardized with the `standardize_lattice` method on the `Lattice` '
-                    'object.'
-                ) from None
+            if any(issubclass(warning.category, LatticeWarning) for warning in caught):
+                warnings.warn(
+                    '`Lattice` not standardized, will standardize internally for calculations. '
+                    'To avoid seeing this warning, see the other `LatticeWarning` above.',
+                    LatticeWarning,
+                )
         self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties)
         calculated_spectrum = sc.array(dims=['t'], values=self.calculator.calculate(internal_wavelengths))
         wavelengths_coord = sc.array(dims=['t'], values=internal_wavelengths, unit='angstrom')
