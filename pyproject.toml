@@ -4,7 +4,7 @@
 
 [project]
 name = 'easyimaging'
-dynamic = ['version']                                                        # Use versioningit to manage the version
+dynamic = ['version']                              # Use versioningit to manage the version
 description = 'Neutron imaging data analysis'
 authors = [{ name = 'EasyScience contributors' }]
 readme = 'README.md'
@@ -24,14 +24,14 @@ classifiers = [
 ]
 requires-python = '>=3.12, <3.15'
 dependencies = [
-  # 'easyscience>2.2.0',  # The base library of the EasyScience framework
-  'easyscience@git+https://github.com/easyscience/easyscience.git@develop',
-  'scitiff',                                                                 # The data-format loader/saver for neutron tiffs
-  'essimaging',                                                              # The ESS imaging reduction module
-  'plopp',                                                                   # The plotting library of scipp
-  'ncrystal[composer]',                                                      # The backend calculator
-  'pooch',                                                                   # Data downloader
-  'pandas',                                                                  # For pretty tables
+  'easyscience>3.0.0',                             # The base library of the EasyScience framework
+  'scitiff',                                       # The data-format loader/saver for neutron tiffs
+  'essimaging',                                    # The ESS imaging reduction module
+  'plopp[all]',                                    # The plotting library of scipp
+  'ncrystal[composer]',                            # The backend calculator
+  'pooch',                                         # Data downloader
+  'pandas',                                        # For pretty tables
+  'spglib',                                        # Space group symmetry library
 ]
 
 [project.optional-dependencies]
@@ -40,6 +40,7 @@ dev = [
   'build',                            # Building the package
   'pre-commit',                       # Pre-commit hooks
   'jinja2',                           # Templating
+  'ipympl',                           # Matplotlib widgets for plotting tests and notebooks
   'nbmake',                           # Building notebooks
   'nbstripout',                       # Strip output from notebooks
   'nbqa',                             # Linting and formatting notebooks

@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 """
-This module contains convenience functions to easily create [`Lattice`][easyimaging.sample_model.Lattice] objects and occupy
-them with [`Atoms`][easyimaging.sample_model.atoms.Atoms] to create common crystallographic lattices."""
+This module contains convenience functions to easily create [`Lattice`][.Lattice] objects and occupy
+them with [`Atoms`][..atoms.Atoms] to create common crystallographic lattices."""
 
 import numbers
 
@@ -15,7 +15,7 @@ from .lattice import Lattice
 
 _BCC = ((0.0, 0.0, 0.0), (0.5, 0.5, 0.5))
 _FCC = ((0.0, 0.0, 0.0), (0.5, 0.5, 0.0), (0.5, 0.0, 0.5), (0.0, 0.5, 0.5))
-_HCP = ((0.0, 0.0, 0.0), (2 / 3, 1 / 3, 0.5))
+_HCP = ((1 / 3, 2 / 3, 0.25), (2 / 3, 1 / 3, 0.75))
 
 
 def body_centered_cubic(
@@ -32,6 +32,22 @@ def body_centered_cubic(
     $\\alpha=\\beta=\\gamma=90^\\circ$. The [`Lattice`][...Lattice] object is then populated with two atoms at the fractional
     coordinates: $(0,0,0)$ and $(\\frac{1}{2},\\frac{1}{2},\\frac{1}{2})$, corresponding to a BCC lattice.
 
+    ```python exec="true"
+    from easyimaging.sample_model import Atoms
+    from easyimaging.sample_model.crystals import body_centered_cubic
+
+    lattice = body_centered_cubic(
+        length_a=2.87,
+        atom=Atoms.Fe,
+        debye_temperature=400.0,
+    )
+    view = lattice.display()._repr_html_()
+    print(
+        '<div style="display: flex; width: fit-content; margin:0 auto; '
+        f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+    )
+    ```
+
     Parameters
     ----------
     length_a : float | int
@@ -41,14 +57,14 @@ def body_centered_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'BCC Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'BCC Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the BCC lattice.
+        A [`Lattice`][...Lattice] object representing the BCC lattice.
 
     Raises
     ------
@@ -89,6 +105,22 @@ def face_centered_cubic(
     coordinates: $(0,0,0)$, $(\\frac{1}{2},\\frac{1}{2},0)$, $(\\frac{1}{2},0,\\frac{1}{2})$, and
     $(0,\\frac{1}{2},\\frac{1}{2})$, corresponding to an FCC lattice.
 
+    ```python exec="true"
+    from easyimaging.sample_model import Atoms
+    from easyimaging.sample_model.crystals import face_centered_cubic
+
+    lattice = face_centered_cubic(
+        length_a=3.77,
+        atom=Atoms.Al,
+        debye_temperature=400.0,
+    )
+    view = lattice.display()._repr_html_()
+    print(
+        '<div style="display: flex; width: fit-content; margin:0 auto; '
+        f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+    )
+    ```
+
     Parameters
     ----------
     length_a : float | int
@@ -98,14 +130,14 @@ def face_centered_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'FCC Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'FCC Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the FCC lattice.
+        A [`Lattice`][...Lattice] object representing the FCC lattice.
 
     Raises
     ------
@@ -150,6 +182,22 @@ def diamond_cubic(
     2. $(\\frac{1}{4},\\frac{1}{4},\\frac{1}{4})$, $(\\frac{3}{4},\\frac{3}{4},\\frac{1}{4})$, $(\\frac{3}{4},\\frac{1}{4},
     \\frac{3}{4})$ and $(\\frac{1}{4},\\frac{3}{4},\\frac{3}{4})$.
 
+    ```python exec="true"
+    from easyimaging.sample_model import Atoms
+    from easyimaging.sample_model.crystals import diamond_cubic
+
+    lattice = diamond_cubic(
+        length_a=3.57,
+        atom=Atoms.C,
+        debye_temperature=400.0,
+    )
+    view = lattice.display()._repr_html_()
+    print(
+        '<div style="display: flex; width: fit-content; margin:0 auto; '
+        f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+    )
+    ```
+
     Parameters
     ----------
     length_a : float | int
@@ -159,14 +207,15 @@ def diamond_cubic(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'Diamond Cubic Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'Diamond Cubic Lattice'`` appended by a unique
+        integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the diamond cubic lattice.
+        A [`Lattice`][...Lattice] object representing the diamond cubic lattice.
 
     Raises
     ------
@@ -219,6 +268,24 @@ def zincblende(
     2. $(\\frac{1}{4},\\frac{1}{4},\\frac{1}{4})$, $(\\frac{3}{4},\\frac{3}{4},\\frac{1}{4})$, $(\\frac{3}{4},\\frac{1}{4},
     \\frac{3}{4})$ and $(\\frac{1}{4},\\frac{3}{4},\\frac{3}{4})$.
 
+    ```python exec="true"
+    from easyimaging.sample_model import Atoms
+    from easyimaging.sample_model.crystals import zincblende
+
+    lattice = zincblende(
+        length_a=5.41,
+        atom1=Atoms.Zn,
+        atom2=Atoms.S,
+        debye_temperature1=400.0,
+        debye_temperature2=400.0,
+    )
+    view = lattice.display()._repr_html_()
+    print(
+        '<div style="display: flex; width: fit-content; margin:0 auto; '
+        f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+    )
+    ```
+
     Parameters
     ----------
     length_a : float | int
@@ -232,14 +299,14 @@ def zincblende(
     debye_temperature2 : float | int | None
         The Debye temperature of the atoms in the second sublattice in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'Zincblende Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'Zincblende Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the zincblende lattice.
+        A [`Lattice`][...Lattice] object representing the zincblende lattice.
 
     Raises
     ------
@@ -292,8 +359,25 @@ def hexagonal_close_packed(
 
     This function creates a [`Lattice`][...Lattice] object with lattice constants $a=b\\neq c$ and lattice angles
     $\\alpha=\\beta=90^\\circ$, $\\gamma=120^\\circ$. The [`Lattice`][...Lattice] object is then populated with two
-    atoms at the fractional coordinates $(0,0,0)$ and $(\\frac{2}{3},\\frac{1}{3},\\frac{1}{2})$, corresponding to the two
-    atoms in the primitive HCP unit cell.
+    atoms at the fractional coordinates $(\\frac{1}{3},\\frac{2}{3},\\frac{1}{4})$ and
+    $(\\frac{2}{3},\\frac{1}{3},\\frac{3}{4})$, corresponding to the two atoms in the primitive HCP unit cell.
+
+    ```python exec="true"
+    from easyimaging.sample_model import Atoms
+    from easyimaging.sample_model.crystals import hexagonal_close_packed
+
+    lattice = hexagonal_close_packed(
+        length_a=1.7,
+        length_c=4.71,
+        atom=Atoms.C,
+        debye_temperature=400.0,
+    )
+    view = lattice.display()._repr_html_()
+    print(
+        '<div style="display: flex; width: fit-content; margin:0 auto; '
+        f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+    )
+    ```
 
     Parameters
     ----------
@@ -306,14 +390,14 @@ def hexagonal_close_packed(
     debye_temperature : float | int | None
         The Debye temperature of the atoms in Kelvin. <br> If None, a default value of 300 K is used.
     unique_name : str | None
-        A unique identifier for the [`Lattice`][..]. Defaults to ``'HCP Lattice'`` appended by a unique integer.
+        A unique identifier for the [`Lattice`][...Lattice]. Defaults to ``'HCP Lattice'`` appended by a unique integer.
     display_name : str | None
-        A prettily formatted name for the [`Lattice`][..]. Defaults to the [`unique_name`][...Lattice.unique_name] if not
-        provided.
+        A prettily formatted name for the [`Lattice`][...Lattice]. Defaults to the [`unique_name`][...Lattice.unique_name] if
+        not provided.
     Returns
     -------
     Lattice
-        A [`Lattice`][..] object representing the HCP lattice.
+        A [`Lattice`][...Lattice] object representing the HCP lattice.
 
     Raises
     ------

@@ -112,13 +112,16 @@ class TestAtomSite:
     @pytest.mark.parametrize(
         'invalid_value, error, message',
         [
-            (1.5, ValueError, r'must be between -1\.0 and 1\.0'),
-            (-1.5, ValueError, r'must be between -1\.0 and 1\.0'),
-            (float('nan'), ValueError, r'must be between -1\.0 and 1\.0'),
+            (2.5, ValueError, r'must be between -1\.0 and 2\.0'),
+            (-1.5, ValueError, r'must be between -1\.0 and 2\.0'),
+            (float('nan'), ValueError, r'must be between -1\.0 and 2\.0'),
+            (float('inf'), ValueError, r'must be between -1\.0 and 2\.0'),
+            (float('-inf'), ValueError, r'must be between -1\.0 and 2\.0'),
             ('0.5', TypeError, 'must be a numeric value'),
             (True, TypeError, 'must be a numeric value'),
+            (np.True_, TypeError, 'must be a numeric value'),
         ],
-        ids=['above_range', 'below_range', 'nan', 'wrong_type', 'bool'],
+        ids=['above_range', 'below_range', 'nan', 'inf', 'minus_inf', 'wrong_type', 'bool', 'numpy_bool'],
     )
     def test_init_invalid_fract_value(self, axis, invalid_value, error, message):
         # When
@@ -129,7 +132,11 @@ class TestAtomSite:
             AtomSite(**kwargs)
 
     @pytest.mark.parametrize('axis', ['a', 'b', 'c'], ids=['a', 'b', 'c'])
-    @pytest.mark.parametrize('value, expected', [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0)], ids=['one', 'negative', 'minus_one'])
+    @pytest.mark.parametrize(
+        'value, expected',
+        [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0), (1.25, 0.25), (2.0, 0.0)],
+        ids=['one', 'negative', 'minus_one', 'above_one', 'two'],
+    )
     def test_init_wraps_fract_value(self, axis, value, expected):
         # When
         kwargs = {'atom': Atoms.Fe, 'fract_a': 0.0, 'fract_b': 0.0, 'fract_c': 0.0, 'debye_temperature': 1.0}
@@ -142,17 +149,48 @@ class TestAtomSite:
     @pytest.mark.parametrize(
         'invalid_value, error, message',
         [
-            (-1.0, ValueError, 'must be positive'),
-            (0.0, ValueError, 'must be positive'),
-            ('cold', TypeError, 'must be a numeric value'),
-            (True, TypeError, 'value=True must be a number'),
+            (-1.0, ValueError, '"debye_temperature" must be positive'),
+            (0.0, ValueError, '"debye_temperature" must be positive'),
+            (float('nan'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('-inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            ('cold', TypeError, '"debye_temperature" must be a numeric value'),
+            (False, TypeError, '"debye_temperature" must be a numeric value'),
+            (np.False_, TypeError, '"debye_temperature" must be a numeric value'),
         ],
-        ids=['negative', 'zero', 'wrong_type', 'bool'],
+        ids=['negative', 'zero', 'nan', 'inf', 'minus_inf', 'wrong_type', 'bool', 'numpy_bool'],
     )
     def test_init_invalid_debye_temperature(self, invalid_value, error, message):
         # When Then Expect
         with pytest.raises(error, match=message):
             AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=invalid_value)
+
+    def test_unique_name_setter(self):
+        # When
+        site = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        old_unique_name = site.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_site')
+        # Then
+        site.unique_name = new_unique_name
+        # Expect
+        assert site.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is site
+        assert old_unique_name not in global_object.registry
+        assert site.display_name == new_unique_name
+        assert site.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self):
+        # When
+        site = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        other = AtomSite(atom=Atoms.Fe, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=300.0)
+        unique_name = site.unique_name
+        # Then
+        site.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'
+        # Expect
+        assert site.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert site.unique_name == unique_name
 
     def test_atom_setter_valid(self, atom_site):
         # When
@@ -201,7 +239,7 @@ class TestAtomSite:
         # Then
         other_site = AtomSite(atom=Atoms.Co, fract_a=0.0, fract_b=0.0, fract_c=0.0, debye_temperature=1.0)
         # Expect
-        assert global_object.map.get_item_by_key(site.unique_name) is site
+        assert global_object.registry[site.unique_name] is site
         assert other_site.unique_name != site.unique_name
         assert other_site.fract_a.unique_name != site.fract_a.unique_name
         assert other_site.debye_temperature.unique_name != site.debye_temperature.unique_name
@@ -245,7 +283,11 @@ class TestAtomSite:
         assert getattr(site, attribute).value == 0.75
 
     @pytest.mark.parametrize('attribute', ['fract_a', 'fract_b', 'fract_c'])
-    @pytest.mark.parametrize('value, expected', [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0)], ids=['one', 'negative', 'minus_one'])
+    @pytest.mark.parametrize(
+        'value, expected',
+        [(1.0, 0.0), (-0.25, 0.75), (-1.0, 0.0), (1.25, 0.25), (2.0, 0.0)],
+        ids=['one', 'negative', 'minus_one', 'above_one', 'two'],
+    )
     def test_fract_setter_wraps_value(self, atom_site, attribute, value, expected):
         # When
         site = atom_site
@@ -269,8 +311,8 @@ class TestAtomSite:
         site = atom_site
         original_value = getattr(site, attribute).value
         # Then Expect
-        with pytest.raises(ValueError, match=r'must be between -1\.0 and 1\.0'):
-            setattr(site, attribute, 2.0)
+        with pytest.raises(ValueError, match=r'must be between -1\.0 and 2\.0'):
+            setattr(site, attribute, 2.2)
         assert getattr(site, attribute).value == original_value
 
     @pytest.mark.parametrize('value', [400.0, np.float32(400.0), np.int64(400)], ids=['float', 'float32', 'int64'])
@@ -282,12 +324,22 @@ class TestAtomSite:
         # Expect
         assert site.debye_temperature.value == 400.0
 
-    @pytest.mark.parametrize('invalid_value', [-10.0, 0.0], ids=['negative', 'zero'])
-    def test_debye_temperature_setter_invalid_leaves_value_unchanged(self, atom_site, invalid_value):
+    @pytest.mark.parametrize(
+        'invalid_value, error, message',
+        [
+            (-10.0, ValueError, '"debye_temperature" must be positive and finite'),
+            (0.0, ValueError, '"debye_temperature" must be positive and finite'),
+            (float('nan'), ValueError, '"debye_temperature" must be positive and finite'),
+            (float('inf'), ValueError, '"debye_temperature" must be positive and finite'),
+            (True, TypeError, '"debye_temperature" must be a numeric value'),
+        ],
+        ids=['negative', 'zero', 'nan', 'inf', 'bool'],
+    )
+    def test_debye_temperature_setter_invalid_leaves_value_unchanged(self, atom_site, invalid_value, error, message):
         # When
         site = atom_site
         # Then Expect
-        with pytest.raises(ValueError, match='must be positive'):
+        with pytest.raises(error, match=message):
             site.debye_temperature = invalid_value
         assert site.debye_temperature.value == 250.0
 

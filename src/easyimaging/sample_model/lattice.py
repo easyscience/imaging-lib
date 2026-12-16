@@ -3,27 +3,48 @@
 
 from __future__ import annotations
 
+import math
 import numbers
+import warnings
 from collections.abc import Sequence
+from math import cos
+from math import sin
 from typing import TYPE_CHECKING
 from typing import Any
 
+import numpy as np
+import spglib
 from easyscience import Parameter
 from easyscience import global_object
 from easyscience.base_classes import EasyList
 from easyscience.base_classes import ModelBase
+from easyscience.variable.descriptor_base import DescriptorBase
+from spglib.error import SpglibError
 
 from .atom_site import AtomSite
+from .lattice_viewer import plot_lattice
 
 if TYPE_CHECKING:
-    from easyscience.variable.descriptor_base import DescriptorBase
+    from spglib import Dataset as SpglibDataset
+
+    from .atoms import Atom
+
+
+class LatticeWarning(UserWarning):
+    pass
+
+
+class LatticeError(ValueError):
+    pass
+
 
 INFINITESIMAL = 1e-3
+SYMMETRY_TOLERANCE = 0.01  # NCrystals hard-coded value
 
 
 class Lattice(ModelBase):
     """A Lattice represents the periodic arrangement of atoms in a crystal structure, defined by its lattice
-    parameter: (``length_a``, ``length_b``, ``length_c``), lattice-vector angles: (``alpha``, ``beta``, ``gamma``)
+    parameters: (``length_a``, ``length_b``, ``length_c``), lattice-vector angles: (``alpha``, ``beta``, ``gamma``)
     and a sequence of [`AtomSite`][...atom_site.AtomSite] objects, with their corresponding [atomic species][...atoms.Atoms],
     occupying it.
 
@@ -119,7 +140,7 @@ class Lattice(ModelBase):
         gamma : float | int
             The angle between the $\\vec{a}$ and $\\vec{b}$ lattice vectors (in degrees).
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'Lattice'`` appended by a unique integer.
         display_name : str | None
@@ -175,7 +196,7 @@ class Lattice(ModelBase):
         length_a : float | int
             The lattice constant of the cubic lattice in Å.
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'CubicLattice'`` appended by a unique integer.
         display_name : str | None
@@ -213,7 +234,6 @@ class Lattice(ModelBase):
         lattice.length_c.make_dependent_on('length_a', {'length_a': lattice.length_a})
         # Lock the angles by making them dependent on a hidden parameter
         lattice._angle_lock = Parameter(
-            name='angle_lock',
             value=90,
             unit='deg',
             min=INFINITESIMAL,
@@ -244,7 +264,7 @@ class Lattice(ModelBase):
         length_c : float | int
             The lattice constant of the c lattice vector in angstrom.
         atom_sites : Sequence[AtomSite] | None
-            A sequence of [`AtomSite`][..] objects to insert into the lattice.
+            A sequence of [`AtomSite`][....AtomSite] objects to insert into the lattice.
         unique_name : str | None
             A unique identifier for the [`Lattice`][..]. Defaults to ``'HexagonalLattice'`` appended by a unique integer.
         display_name : str | None
@@ -281,7 +301,6 @@ class Lattice(ModelBase):
         lattice.length_b.make_dependent_on('length_a', {'length_a': lattice.length_a})
         # Lock the angles by making them dependent on a hidden parameter
         lattice._angle_lock = Parameter(
-            name='angle_lock',
             value=90,
             unit='deg',
             min=INFINITESIMAL,
@@ -493,6 +512,68 @@ class Lattice(ModelBase):
         return self._atom_sites
 
     @property
+    def spacegroup(self) -> tuple[str, int]:
+        """The space group of the lattice.
+
+        The spacegroup is calculated with an **absolute** symmetry tolerance of 0.01 Å and it is represented in
+        *Hermann-Mauguin* notation and *international* space group number.
+
+        Returns
+        -------
+        tuple[str, int]
+            The space group symbol and number of the lattice.
+
+        Raises
+        ------
+        LatticeError
+            If the lattice contains *no* atomic sites.<br>
+            If the lattice structure is *invalid* and the space group cannot be determined.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard atomic positions for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has a different amount of atomic sites than its
+            standard representation for it spacegroup.<br>
+            See [`standardize_lattice`][..standardize_lattice].
+        """
+        spacegroup_dataset = self._validate_lattice()
+        spacegroup_symbol = spacegroup_dataset.international
+        spacegroup_number = spacegroup_dataset.number
+        return spacegroup_symbol, spacegroup_number
+
+    @property
+    def lattice_vectors(self) -> list[list[float, float, float]]:
+        """The three lattice vectors $\\vec{a}$, $\\vec{b}$ and $\\vec{c}$, defining the lattice.
+
+        The lattice vectors are given in Cartesian coordinates in Å.<br>
+        The Cartesian coordinate system is chosen such that $\\vec{a}$ always points along the $x$-axis, $\\vec{b}$ always lies
+        in the $xy$-plane, and $\\vec{c}$ then completes the right-handed set.
+
+        Returns
+        -------
+        list[list[float, float, float]]
+            A list of the three 3-dimensional lattice vectors: ``[vector_a, vector_b, vector_c]``.
+        """
+        a = float(self.length_a.full_value.to(unit='angstrom').value)
+        b = float(self.length_b.full_value.to(unit='angstrom').value)
+        c = float(self.length_c.full_value.to(unit='angstrom').value)
+        alpha = self._alpha.full_value.to(unit='rad').value
+        beta = self._beta.full_value.to(unit='rad').value
+        gamma = self._gamma.full_value.to(unit='rad').value
+        vector_a = [a, 0.0, 0.0]
+        vector_b = [b * cos(gamma), b * sin(gamma), 0.0]
+        vector_c = [
+            c * cos(beta),
+            c * (cos(alpha) - cos(beta) * cos(gamma)) / sin(gamma),
+            c * (1 - cos(beta) ** 2 - ((cos(alpha) - cos(beta) * cos(gamma)) / sin(gamma)) ** 2) ** 0.5,
+        ]
+        return [vector_a, vector_b, vector_c]
+
+    @property
     def unique_name(self) -> str:
         """
         The unique identifier of the lattice object.
@@ -513,10 +594,6 @@ class Lattice(ModelBase):
             If ``value`` is not a string.
         ValueError
             If the new unique name is already in use.
-
-        Notes
-        -----
-        Setting a new unique name does not free up the old name.
         """
         return super().unique_name
 
@@ -559,6 +636,82 @@ class Lattice(ModelBase):
     def display_name(self, value: str):
         super(Lattice, type(self)).display_name.fset(self, value)
 
+    def standardize_lattice(self) -> None:
+        """
+        Standardize the lattice according to its spacegroup.
+
+        This method does 3 things to *standardize* the [Lattice][..] to the calculated [`spacegroup`][..spacegroup]:
+
+        1. It *updates* the lattice parameters (lengths **and** angles) with those of the standard representation of the
+        lattice's *spacegroup*.
+        2. It **adds**/**removes** [AtomSites][....AtomSite] as *necessary* to match the unit cell of the *standard* lattice.
+        3. It *shifts* the fractional coordinates of **all** [AtomSite][....AtomSite] objects in the [Lattice][..], to position
+        them at their *standardized* positions for the determined spacegroup.
+
+        Example
+        -------
+        An example which shows exactly what this method does and why it is necessary, is given in the "Spacegroup and
+        visualization of the `Lattice`" section of the tutorial: [The **SampleModel** class](../../../tutorials/sample_model).
+
+        Warning
+        -------
+        This method **replaces** all [`AtomSite`][....AtomSite] objects, **and** easyscience
+        [`Parameters`][easyscience.Parameter] in the [Lattice][..]. <br>
+        Any [**dependent**][easyscience.variable.Parameter.make_dependent_on] parameters will *need* to be made
+        dependent **again**, after standardization, and **all** custom [Parameter][easyscience.Parameter] `min`/`max` bounds
+        will *need* to be reapplied.
+
+        Raises
+        ------
+        LatticeError
+            If the lattice contains no atomic sites.<br>
+            If the lattice structure is invalid and the space group cannot be determined.<br>
+        """
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter('always', category=LatticeWarning)
+            spacegroup_dataset = self._validate_lattice()
+        if not any(issubclass(warning.category, LatticeWarning) for warning in caught):
+            return
+        length_a, length_b, length_c, alpha, beta, gamma, atom_site_list = self._standard_lattice(spacegroup_dataset)
+        self._length_a = self._create_length_parameter(length_a, 'a')
+        self._length_b = self._create_length_parameter(length_b, 'b')
+        self._length_c = self._create_length_parameter(length_c, 'c')
+        self._alpha = self._create_angle_parameter(alpha, 'alpha')
+        self._beta = self._create_angle_parameter(beta, 'beta')
+        self._gamma = self._create_angle_parameter(gamma, 'gamma')
+        atom_sites = [
+            AtomSite(atom=site[0], fract_a=site[1], fract_b=site[2], fract_c=site[3], debye_temperature=site[4])
+            for site in atom_site_list
+        ]
+        self._atom_sites = EasyList(
+            *atom_sites,
+            protected_types=AtomSite,
+            unique_name=global_object.generate_unique_name(f'{self.unique_name}_atom_sites'),
+        )
+        self._atom_sites._default_unique_name = True  # This gets set to False by the super init
+
+    def _standard_lattice(
+        self, spacegroup_dataset
+    ) -> tuple[float, float, float, float, float, float, list[tuple[Atom, float, float, float, float]]]:
+        # Calculate the standard lattice parameters
+        lattice_vectors = spacegroup_dataset.std_lattice
+        length_a, length_b, length_c = np.linalg.norm(lattice_vectors, axis=1)
+        alpha_rad = np.arccos(np.dot(lattice_vectors[1], lattice_vectors[2]) / (length_b * length_c))
+        beta_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[2]) / (length_a * length_c))
+        gamma_rad = np.arccos(np.dot(lattice_vectors[0], lattice_vectors[1]) / (length_a * length_b))
+        alpha = round(np.degrees(alpha_rad), 10)
+        beta = round(np.degrees(beta_rad), 10)
+        gamma = round(np.degrees(gamma_rad), 10)
+        # Calculate the standard atomic sites
+        unique_species, _ = self._atom_site_labels()
+        species_id = spacegroup_dataset.std_types
+        atom_sites = []
+        for i, label in enumerate(species_id):
+            atom, debye_temperature = unique_species[label]
+            xyz = spacegroup_dataset.std_positions[i]
+            atom_sites.append((atom, xyz[0], xyz[1], xyz[2], debye_temperature))
+        return round(length_a, 10), round(length_b, 10), round(length_c, 10), alpha, beta, gamma, atom_sites
+
     def get_all_variables(self) -> list[DescriptorBase]:
         """
         Get all ``Descriptors`` and ``Parameters`` in the lattice object.
@@ -576,7 +729,17 @@ class Lattice(ModelBase):
             A list of all [`Descriptors`][easyscience.variable.descriptor_base.DescriptorBase] contained in the [`Lattice`][..]
             object.
         """
-        return super().get_all_variables()
+        # Override to skip evaluating spacegroup property on call.
+        vars = []
+        for attr_name in dir(self):
+            if attr_name.startswith('spacegroup'):
+                continue
+            attr = getattr(self, attr_name)
+            if isinstance(attr, DescriptorBase):
+                vars.append(attr)
+            elif hasattr(attr, 'get_all_variables'):
+                vars += attr.get_all_variables()
+        return vars
 
     def get_all_parameters(self) -> list[Parameter]:
         """
@@ -591,9 +754,9 @@ class Lattice(ModelBase):
 
     def get_fittable_parameters(self) -> list[Parameter]:
         """
-        Get all fittable ``Parameters`` in the lattice object.
+        Get all **fittable** ``Parameters`` in the lattice object.
 
-        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes dependent
+        In comparison to [`get_all_parameters`][..get_all_parameters], this method excludes _dependent_
         [`Parameters`][easyscience.Parameter].
 
         Returns
@@ -607,7 +770,7 @@ class Lattice(ModelBase):
         """
         Get all **free** ``Parameters`` in the lattice object.
 
-        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently fixed
+        In comparison to [`get_fittable_parameters`][..get_fittable_parameters], this method also excludes currently _fixed_
         [`Parameters`][easyscience.Parameter].
 
         Returns
@@ -617,41 +780,123 @@ class Lattice(ModelBase):
         """
         return super().get_free_parameters()
 
-    def get_fit_parameters(self) -> list[Parameter]:
+    def display(self):
         """
-        This is an alias for [`get_free_parameters`][..get_free_parameters].
+        Display a 3D visualization of the lattice.
 
-        Returns
-        -------
-        list[Parameter]
-            A list of all free [`Parameters`][easyscience.Parameter] contained in the [`Lattice`][..] object.
+        Atoms are represented as spheres, with their size and color corresponding to the element type.<br>
+        Atoms on the unit cell boundaries are mirrored on the opposite sides of the unit cell.
+
+        Bonds between atoms are shown as cylinders and are rendered only if the distance between them is within the atoms
+        covalent radii sum plus a small 0.25 Å threshold **and** lie within the first coordination shell of both atoms.
+
+        ???+ info "Controls"
+            **Camera controls**
+
+            - Left-click and drag to rotate the camera
+            - Wheel-scroll to zoom in and out
+            - Right-click and drag to pan the camera
+
+            **Buttons**
+
+            &ensp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5"
+              width="17" height="15" rx="1.5"/><path d="M9.5 4.5V19.5M14.5 4.5V19.5"/></svg> /
+            <svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5"
+              width="17" height="15" rx="1.5"/><path d="M9 4.5 11 19.5M15 4.5 13 19.5"/></svg>
+            &ensp;&thinsp; Change camera perspective between parallel and orthographic view <br>
+            &ensp;<b style="color: #DC2828">a</b> / <b style="color: #28B428">b</b> / <b style="color: #2850DC">c</b>
+            &nbsp;&thinsp; Change camera view to view along the corresponding axis <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11 12 3l9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>
+            &ensp;&emsp; Reset camera view to the default orientation <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M11.8 12.2 14 10M12.9 16.1l1.8.4"/>
+              <circle cx="9" cy="15" r="4.2" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="3"
+              fill="currentColor" stroke="none"/><circle cx="17" cy="17" r="2.6" fill="currentColor" stroke="none"/></svg>
+            &ensp;&emsp; Toggle visibility of atoms <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="5"
+              width="17" height="14" rx="2"/><path d="M9 15.5 12 8.5l3 7M10.1 13.2h3.8"/></svg>
+            &ensp;&emsp; Toggle visibility of atomic labels <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24"><line x1="8"
+              y1="16" x2="16" y2="8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.7"
+              cy="17.3" r="3.1" fill="currentColor"/><circle cx="17.3" cy="6.7" r="3.1" fill="currentColor"/></svg>
+            &ensp;&emsp; Toggle visibility of chemical bonds <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M12 2.5 20 7v9l-8 4.5L4 16V7Z"/><path d="M4 7l8 4.5L20 7M12 11.5v9"/></svg>
+            &ensp;&emsp; Toggle visibility of the unit cell boundaries <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19V6M5 19h13M5 19l7-7"/><path d="M5 6 3.3 8.2M5 6l1.7 2.2M18 19l-2.2-1.4M18 19l-2.2 1.4"/></svg>
+            &ensp;&emsp; Toggle visibility of the lattice vectors <br>
+            &ensp;&emsp;<svg width='1.2em' height='1.2em' style='vertical-align: -0.25em' viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12"
+              cy="13" r="3.4"/></svg>
+            &ensp;&emsp; Save the current view of the lattice as a PNG
+
+
+        ```python exec="true"
+        from easyimaging.sample_model import Atoms
+        from easyimaging.sample_model.crystals import body_centered_cubic
+
+        lattice = body_centered_cubic(
+            length_a=2.87,
+            atom=Atoms.Fe,
+            debye_temperature=400.0,
+        )
+        view = lattice.display()._repr_html_()
+        print(
+            '<div style="display: flex; width: fit-content; margin:0 auto; '
+            f'border: .05rem solid var(--md-typeset-table-color); border-radius: .1rem">{view}</div>'
+        )
+        ```
+
+        Raises
+        ------
+        LatticeError
+            If the lattice contains *no* atomic sites.<br>
+            If the lattice structure is *invalid* and therefore cannot be displayed.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard atomic positions for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors for its spacegroup.
+            <br>
+            If the `Lattice` is a *valid* crystallographic lattice, but has a different amount of atomic sites than its
+            standard representation for it spacegroup.<br>
+            See [`standardize_lattice`][..standardize_lattice].
         """
-        return super().get_fit_parameters()
+        self._validate_lattice()
+        return plot_lattice(self)
 
     def _validate_length(self, value: numbers.Real, axis: str):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'Lattice length_{axis} must be a numeric value. Got {type(value).__name__}')
-        if not (value > INFINITESIMAL):
-            raise ValueError(f'Lattice length_{axis} must be positive and non-zero.')
+        if not (value > INFINITESIMAL) or not math.isfinite(value):
+            raise ValueError(f'Lattice length_{axis} must be positive and finite.')
 
     def _validate_angle(self, value: numbers.Real, name: str):
-        if not isinstance(value, numbers.Real):
+        if not isinstance(value, numbers.Real) or isinstance(value, bool):
             raise TypeError(f'Lattice angle {name} must be a numeric value. Got {type(value).__name__}')
-        if not (INFINITESIMAL < value < 180 - INFINITESIMAL):
+        if not (INFINITESIMAL < value < 180 - INFINITESIMAL):  # Also takes care of NaNs and Infs
             raise ValueError(f'Lattice angle {name} must be between 0 and 180 degrees.')
 
     def _create_length_parameter(self, length_value: numbers.Real, axis: str) -> Parameter:
         unique_name = global_object.generate_unique_name(f'{self.unique_name}_length_{axis}')
-        parameter = Parameter(
-            name=f'length_{axis}', value=length_value, unit='angstrom', min=INFINITESIMAL, fixed=True, unique_name=unique_name
-        )
+        parameter = Parameter(value=length_value, unit='angstrom', min=INFINITESIMAL, fixed=True, unique_name=unique_name)
         parameter._default_unique_name = True  # This gets set to False by the super init
         return parameter
 
     def _create_angle_parameter(self, angle_value: numbers.Real, name: str) -> Parameter:
         unique_name = global_object.generate_unique_name(f'{self.unique_name}_angle_{name}')
         parameter = Parameter(
-            name=f'angle_{name}',
             value=angle_value,
             unit='deg',
             min=INFINITESIMAL,
@@ -661,6 +906,60 @@ class Lattice(ModelBase):
         )
         parameter._default_unique_name = True  # This gets set to False by the super init
         return parameter
+
+    def _atom_site_labels(self) -> tuple[dict[tuple[Atom, float], int], list[int]]:
+        unique_species = {}
+        species_id = []
+        for i, site in enumerate(self.atom_sites):
+            key = (site.atom, round(site.debye_temperature.full_value.to(unit='K').value, 6))
+            if key not in unique_species:
+                unique_species[key] = i
+                species_id.append(i)
+            else:
+                species_id.append(unique_species[key])
+        reverse_unique_species = {v: k for k, v in unique_species.items()}
+        return reverse_unique_species, species_id
+
+    def _validate_lattice(self) -> SpglibDataset:
+        if len(self.atom_sites) == 0:
+            raise LatticeError('Lattice must have at least one atom site to be a valid crystal structure.')
+
+        positions = [[site.fract_a.value, site.fract_b.value, site.fract_c.value] for site in self.atom_sites]
+        _, identifying_labels = self._atom_site_labels()
+        try:
+            spacegroup_dataset = spglib.spg.get_symmetry_dataset(
+                [self.lattice_vectors, positions, identifying_labels],
+                symprec=SYMMETRY_TOLERANCE,  # NCrystal tolerance
+            )
+            if spacegroup_dataset is None:  # Remove when we can enforce spglib >= 3.0
+                raise SpglibError(spglib.error.get_error_message())
+        except SpglibError as e:
+            raise LatticeError(
+                'Invalid lattice structure. Check your lattice parameters, angles and atom sites.\n'
+                'More information may be provided by the spglib error message above.'
+            ) from e
+
+        origin_shift = (spacegroup_dataset.origin_shift + 0.5) % 1.0 - 0.5  # Wrap into [-0.5, 0.5) range
+        if not np.linalg.norm(origin_shift) < SYMMETRY_TOLERANCE:
+            warnings.warn(
+                "Atom site positions do not match the standardized positions for this lattice's spacegroup.\n"
+                'The atom site positions can be standardized with the `standardize_lattice` method.',
+                LatticeWarning,
+            )
+        if len(spacegroup_dataset.std_types) != len(self.atom_sites):
+            warnings.warn(
+                'The lattice contains a different number of atoms than the standard unit cell for '
+                "this lattice's spacegroup.\n"
+                'The atom sites can be standardized with the `standardize_lattice` method.',
+                LatticeWarning,
+            )
+        if not np.allclose(spacegroup_dataset.std_lattice, np.array(self.lattice_vectors), rtol=0, atol=1e-12):
+            warnings.warn(
+                "The lattice vectors do not match the standardized lattice vectors for this lattice's spacegroup.\n"
+                'The lattice vectors can be standardized with the `standardize_lattice` method.',
+                LatticeWarning,
+            )
+        return spacegroup_dataset
 
     def to_dict(self, skip: list[str] | None = None) -> dict[str, Any]:
         """Convert the lattice object to a dictionary representation.
@@ -687,7 +986,7 @@ class Lattice(ModelBase):
         out_dict = super().to_dict(skip=skip)
         angle_lock = getattr(self, '_angle_lock', None)
         if angle_lock is not None:
-            out_dict['angle_lock'] = angle_lock.as_dict(skip=skip)
+            out_dict['angle_lock'] = angle_lock.to_dict(skip=skip)
         return out_dict
 
     @classmethod

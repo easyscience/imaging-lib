@@ -12,6 +12,7 @@ import numpy as np
 import plopp as pp
 import pytest
 import scipp as sc
+from easyscience import global_object
 from easyscience.base_classes import EasyList
 from scipp import DimensionError
 
@@ -50,8 +51,7 @@ class TestMeasurement:
         Otherwise, the figures consume a lot of memory and matplotlib complains.
         """
         yield
-        for fig in map(plt.figure, plt.get_fignums()):
-            plt.close(fig)
+        plt.close('all')
 
     @pytest.fixture
     def plot_setup(self, monkeypatch):
@@ -65,11 +65,7 @@ class TestMeasurement:
         # matplotlib.use('Agg')
         pp.backends['2d'] = 'matplotlib'
 
-        # Mock the notebook check to enable the plot.
-        def mock_is_notebook():
-            return True
-
-        monkeypatch.setattr('easyimaging.measurement.measurement._is_notebook', mock_is_notebook)
+        monkeypatch.setattr('easyimaging.measurement.measurement._is_notebook', lambda: True)
 
     @pytest.fixture
     def use_noninteractive_backend(self):
@@ -607,6 +603,33 @@ class TestMeasurement:
         measurement._data_array.coords.pop('x_pixels')
         measurement._data_array.coords.pop('y_pixels')
         assert sc.identical(loaded_measurement._data_array, measurement._data_array)
+
+    def test_unique_name_setter(self, valid_data_array):
+        # When
+        measurement = Measurement(data_array=valid_data_array)
+        old_unique_name = measurement.unique_name
+        new_unique_name = global_object.generate_unique_name('renamed_measurement')
+        # Then
+        measurement.unique_name = new_unique_name
+        # Expect
+        assert measurement.unique_name == new_unique_name
+        assert global_object.registry[new_unique_name] is measurement
+        assert old_unique_name not in global_object.registry  # The old name is freed
+        assert measurement.display_name == new_unique_name  # No display name is set, so it follows the unique name
+        assert measurement.to_dict()['unique_name'] == new_unique_name
+
+    def test_display_name_setter(self, valid_data_array):
+        # When
+        measurement = Measurement(data_array=valid_data_array)
+        other = Measurement(data_array=valid_data_array)
+        unique_name = measurement.unique_name
+        # Then
+        measurement.display_name = 'Pretty name'
+        other.display_name = 'Pretty name'  # Display names do not have to be unique
+        # Expect
+        assert measurement.display_name == 'Pretty name'
+        assert other.display_name == 'Pretty name'
+        assert measurement.unique_name == unique_name
 
     def test_data_array_copy(self, valid_data_array):
         # When
