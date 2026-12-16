@@ -3281,11 +3281,12 @@ covalent radii sum plus a small 0.25 Å threshold <strong>and</strong> lie withi
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="easyimaging.sample_model.lattice.LatticeError">LatticeError</span></code>
+                  <code><span title="LatticeError">LatticeError</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the lattice structure is invalid and therefore cannot be displayed.</p>
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> contains <em>no</em> atomic sites.<br>
+If the <code>lattice</code> of the <code>SampleModel</code> is structurally <em>invalid</em> and the space group cannot be determined.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3311,8 +3312,13 @@ covalent radii sum plus a small 0.25 Å threshold <strong>and</strong> lie withi
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the <code>lattice</code> of the <code>SampleModel</code> is a valid crytallographic lattice, but has non-standard atomic positions for
-that lattice. See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_positions"><code>standardize_positions</code></a>.</p>
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but has <em>non</em>-standard atomic
+positions for its spacegroup.<br>
+If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but has <em>non</em>-standard lattice vectors
+for its spacegroup.<br>
+If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but has a different amount of atomic
+sites than its standard representation for its spacegroup.<br>
+See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_lattice"><code>standardize_lattice</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3350,7 +3356,7 @@ T(\lambda) = \exp\left(-n \cdot \left[\sigma_\text{sca}(\lambda) + \sigma_\text{
 density of atomic sites, <span class="arithmatex">\(\sigma_\text{sca}(\lambda)\)</span> is the <em>scattering</em> cross-section, <span class="arithmatex">\(\sigma_\text{abs}(\lambda)\)</span>
 is the <em>absorption</em> cross-section, and <span class="arithmatex">\(d\)</span> is the thickness of the sample in the <em>optical axis</em>. <br>
 The <strong>cross-sections</strong> and the <strong>density</strong> are calculated with <code>NCrystal</code>, using the crystallographic <code>lattice</code> of the
-<a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleModel&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;sample_properties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleModel">SampleModel</a>.</p>
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;SampleModel&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;sample_properties&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;unique_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;display_name&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;kc&quot;&gt;None&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;&lt;/code&gt;" href="#easyimaging.sample_model.SampleModel">SampleModel</a>. Only <em>hkl</em>-planes which contribute to the scattering, at the supplied wavelengths, are considered.</p>
 <p>If the wavelengths are provided as a <a class="autorefs autorefs-external" href="https://scipp.github.io/generated/functions/scipp.array.html#scipp.array"><code>sc.Variable</code> array</a>, it <strong>must</strong> have units of length.<br>
 If a <em>single</em> value, a <code>np.ndarray</code> or a list/tuple of values is provided, the wavelengths will be <strong>assumed</strong> to be in
 units of Å.</p>
@@ -3360,15 +3366,28 @@ units of Å.</p>
 <!-- prettier-ignore-end -->
 
 
+<details class="info" open>
+  <summary><p>Info</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end --></summary>
+  <p>This method <strong>only</strong> calculates the <em>hkl</em>-planes neccesary to <em>accurately</em> determine the transmission spectrum.<br>
+This calculation blows up at <strong>small</strong> wavelengths, so to <em>speed up</em> calculations, <strong>avoid</strong> supplying unnecessarily
+<em>low</em> wavelengths.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+</details>
+
 <details class="warning" open>
   <summary><p>Warning</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end --></summary>
-  <p><em>Most</em> other methods involving the <code>lattice</code> only raises a <code>LatticeWarning</code>, if the lattice contains <em>non</em>-standard
-atomic positions for its spacegroup.<br>
-But due to <code>NCrystal</code> <strong>not</strong> accepting <em>non</em>-standardized atomic positions, this warning is instead elevated to a
-<code>LatticeError</code> in this method.</p>
+  <p>If the <code>lattice</code> of the <code>SampleModel</code> is <strong>not</strong> standardized for its spacegroup, a <em>temporary</em> standardized version of
+it is used internally for the calculation, rather than the defined <code>lattice</code>. To ensure that the provided <code>lattice</code> is
+used as-is, standardize it for its spacegroup beforehand using the
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_lattice"><code>standardize_lattice</code></a> method.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3488,13 +3507,40 @@ If <code>wavelengths</code> is an empty <code>np.ndarray</code>, <code>sc.Variab
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="easyimaging.sample_model.lattice.LatticeError">LatticeError</span></code>
+                  <code><span title="LatticeError">LatticeError</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the <code>lattice</code> of the <code>SampleModel</code> is structurally <em>invalid</em> and the space group cannot be determined.<br>
-If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but has <em>non</em>-standard atomic
-positions for its spacegroup. See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_positions"><code>standardize_positions</code></a>.</p>
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> contains <em>no</em> atomic sites.<br>
+If the <code>lattice</code> of the <code>SampleModel</code> is structurally <em>invalid</em> and the space group cannot be determined.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="easyimaging.sample_model.lattice.LatticeWarning">LatticeWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but is <strong>not</strong> the standard
+representation for its spacegroup.<br>
+See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_lattice"><code>standardize_lattice</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
@@ -3643,13 +3689,40 @@ If <code>wavelengths</code> is an empty <code>np.ndarray</code>, <code>sc.Variab
           </tr>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="easyimaging.sample_model.lattice.LatticeError">LatticeError</span></code>
+                  <code><span title="LatticeError">LatticeError</span></code>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If the <code>lattice</code> of the <code>SampleModel</code> is structurally <em>invalid</em> and the space group cannot be determined.<br>
-If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but has <em>non</em>-standard atomic
-positions for its spacegroup. See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_positions&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_positions"><code>standardize_positions</code></a>.</p>
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> contains <em>no</em> atomic sites.<br>
+If the <code>lattice</code> of the <code>SampleModel</code> is structurally <em>invalid</em> and the space group cannot be determined.</p>
+<!-- prettier-ignore-start -->
+
+<!-- prettier-ignore-end -->
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Warns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="easyimaging.sample_model.lattice.LatticeWarning">LatticeWarning</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the <code>lattice</code> of the <code>SampleModel</code> is a <em>valid</em> crystallographic lattice, but is <strong>not</strong> the standard
+representation for its spacegroup.<br>
+See <a class="autorefs autorefs-internal" title="&lt;code class=&quot;highlight language-python&quot;&gt;&lt;span class=&quot;n&quot;&gt;standardize_lattice&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;()&lt;/span&gt;&lt;/code&gt;" href="../lattice/#easyimaging.sample_model.Lattice.standardize_lattice"><code>standardize_lattice</code></a>.</p>
 <!-- prettier-ignore-start -->
 
 <!-- prettier-ignore-end -->
