@@ -332,13 +332,19 @@ class SampleModel(ModelBase):
         Raises
         ------
         LatticeError
-            If the lattice structure is invalid and therefore cannot be displayed.
+            If the `lattice` of the `SampleModel` contains *no* atomic sites.<br>
+            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.
 
         Warns
         -----
         LatticeWarning
-            If the `lattice` of the `SampleModel` is a valid crytallographic lattice, but has non-standard atomic positions for
-            that lattice. See [`standardize_lattice`][....Lattice.standardize_lattice].
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
+            positions for its spacegroup.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors
+            for its spacegroup.<br>
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has a different amount of atomic
+            sites than its standard representation for its spacegroup.<br>
+            See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         return self.lattice.display()
 
@@ -359,7 +365,7 @@ class SampleModel(ModelBase):
         density of atomic sites, $\sigma_\text{sca}(\lambda)$ is the *scattering* cross-section, $\sigma_\text{abs}(\lambda)$
         is the *absorption* cross-section, and $d$ is the thickness of the sample in the *optical axis*. <br>
         The **cross-sections** and the **density** are calculated with `NCrystal`, using the crystallographic `lattice` of the
-        [SampleModel][..].
+        [SampleModel][..]. Only *hkl*-planes which contribute to the scattering, at the supplied wavelengths, are considered.
 
         If the wavelengths are provided as a [`sc.Variable` array][sc.array], it **must** have units of length.<br>
         If a *single* value, a `np.ndarray` or a list/tuple of values is provided, the wavelengths will be **assumed** to be in
@@ -367,12 +373,18 @@ class SampleModel(ModelBase):
 
         The **minimum** *allowed* wavelength is 2.1e-3 Å.
 
+        Info
+        -------
+        This method **only** calculates the *hkl*-planes neccesary to *accurately* determine the transmission spectrum.<br>
+        This calculation blows up at **small** wavelengths, so to *speed up* calculations, **avoid** supplying unnecessarily
+        *low* wavelengths.
+
         Warning
-        -----
-        *Most* other methods involving the `lattice` only raises a `LatticeWarning`, if the lattice contains *non*-standard
-        atomic positions for its spacegroup.<br>
-        But due to `NCrystal` **not** accepting *non*-standardized atomic positions, this warning is instead elevated to a
-        `LatticeError` in this method.
+        -------
+        If the `lattice` of the `SampleModel` is **not** standardized for its spacegroup, a *temporary* standardized version of
+        it is used internally for the calculation, rather than the defined `lattice`. To ensure that the provided `lattice` is
+        used as-is, standardize it for its spacegroup beforehand using the
+        [`standardize_lattice`][....Lattice.standardize_lattice] method.
 
         Parameters
         ----------
@@ -398,13 +410,13 @@ class SampleModel(ModelBase):
             If `wavelengths` is an empty `np.ndarray`, `sc.Variable` array or a `Sequence`.
         LatticeError
             If the `lattice` of the `SampleModel` contains *no* atomic sites.<br>
-            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
-            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
-            positions for its spacegroup.<br>
-            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard lattice vectors
-            for its spacegroup.<br>
-            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has a different amount of atomic
-            sites than its standard representation for it spacegroup.<br>
+            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but is **not** the standard
+            representation for its spacegroup.<br>
             See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         if isinstance(wavelengths, np.ndarray):
@@ -436,10 +448,11 @@ class SampleModel(ModelBase):
             with warnings.catch_warnings(record=True) as caught:
                 warnings.simplefilter('always', category=LatticeWarning)
                 self.lattice._validate_lattice()
-            if any(issubclass(warning.category, LatticeWarning) for warning in caught):
+            lattice_messages = [str(warning.message) for warning in caught if issubclass(warning.category, LatticeWarning)]
+            if lattice_messages:
                 warnings.warn(
-                    '`Lattice` not standardized, will standardize internally for calculations. '
-                    'To avoid seeing this warning, see the other `LatticeWarning` above.',
+                    'The `Lattice` is not standardized for its spacegroup and will be standardized internally for the '
+                    'calculation:\n' + '\n'.join(lattice_messages),
                     LatticeWarning,
                 )
         self.calculator = NCrystalCalculator(lattice=self.lattice, sample_properties=self.sample_properties)
@@ -486,9 +499,15 @@ class SampleModel(ModelBase):
             If `wavelengths` contains values smaller than 2.1e-3 Å.<br>
             If `wavelengths` is an empty `np.ndarray`, `sc.Variable` array or a `Sequence`.
         LatticeError
-            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.<br>
-            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but has *non*-standard atomic
-            positions for its spacegroup. See [`standardize_lattice`][....Lattice.standardize_lattice].
+            If the `lattice` of the `SampleModel` contains *no* atomic sites.<br>
+            If the `lattice` of the `SampleModel` is structurally *invalid* and the space group cannot be determined.
+
+        Warns
+        -----
+        LatticeWarning
+            If the `lattice` of the `SampleModel` is a *valid* crystallographic lattice, but is **not** the standard
+            representation for its spacegroup.<br>
+            See [`standardize_lattice`][....Lattice.standardize_lattice].
         """
         if wavelengths is None:
             wavelengths = np.linspace(0.5, 8, 401)

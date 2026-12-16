@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+import warnings
+
 import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
@@ -398,14 +400,15 @@ class TestSampleModel:
         with pytest.raises(LatticeError, match='Invalid lattice structure'):
             sample_model.spectrum([1.0, 2.0])
 
-    def test_spectrum_non_standardized_positions_raises(self, non_standard_hcp_lattice, sample_properties):
+    def test_spectrum_non_standardized_lattice_warns(self, non_standard_hcp_lattice, sample_properties):
         # When
         sample_model = SampleModel(lattice=non_standard_hcp_lattice, sample_properties=sample_properties)
-        # Then Expect
-        with pytest.raises(LatticeError, match='do not match the standardized positions'):
+        # Then
+        with pytest.warns(LatticeWarning, match='(?s)internally.*do not match the standardized positions') as record:
             sample_model.spectrum([1.0, 2.0])
-        with pytest.warns(LatticeWarning):  # The warning is not permanently turned into an error
-            non_standard_hcp_lattice.spacegroup
+        # Expect
+        assert len([warning for warning in record if issubclass(warning.category, LatticeWarning)]) == 1
+        assert sample_model.lattice.atom_sites[0].fract_c.value == 0.0  # The lattice itself is not standardized
 
     @pytest.mark.parametrize(
         'lattice, offset',
@@ -446,12 +449,15 @@ class TestSampleModel:
             site.fract_b = site.fract_b.value + offset[1]
             site.fract_c = site.fract_c.value + offset[2]
         # Then
-        with pytest.raises(LatticeError, match='do not match the standardized positions'):
-            sample_model.spectrum([1.0, 2.0])
+        with pytest.warns(LatticeWarning, match='do not match the standardized positions'):
+            internally_standardized = sample_model.spectrum(wavelengths)
         lattice.standardize_lattice()
-        spectrum = sample_model.spectrum(wavelengths)
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            standardized = sample_model.spectrum(wavelengths)
         # Expect
-        assert np.allclose(spectrum.values, reference.values)
+        assert np.allclose(internally_standardized.values, reference.values)
+        assert np.allclose(standardized.values, reference.values)
 
     def test_spectrum_standardize_primitive_cell(self, lattice, sample_properties):
         # When
@@ -472,12 +478,15 @@ class TestSampleModel:
         wavelengths = np.linspace(1.0, 8.0, 81)
         reference = SampleModel(lattice=lattice, sample_properties=sample_properties).spectrum(wavelengths)
         # Then
-        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
-            sample_model.spectrum([1.0, 2.0])
+        with pytest.warns(LatticeWarning, match='different number of atoms than the standard unit cell'):
+            internally_standardized = sample_model.spectrum(wavelengths)
         primitive_lattice.standardize_lattice()
-        spectrum = sample_model.spectrum(wavelengths)
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            standardized = sample_model.spectrum(wavelengths)
         # Expect
-        assert np.allclose(spectrum.values, reference.values)
+        assert np.allclose(internally_standardized.values, reference.values)
+        assert np.allclose(standardized.values, reference.values)
 
     def test_spectrum_standardize_inexact_angle(self, lattice, sample_properties):
         # When
@@ -494,12 +503,15 @@ class TestSampleModel:
         sample_model = SampleModel(lattice=inexact_lattice, sample_properties=sample_properties)
         reference = SampleModel(lattice=lattice, sample_properties=sample_properties).spectrum(wavelengths)
         # Then
-        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
-            sample_model.spectrum([1.0, 2.0])
+        with pytest.warns(LatticeWarning, match='The lattice vectors do not match the standardized lattice vectors'):
+            internally_standardized = sample_model.spectrum(wavelengths)
         inexact_lattice.standardize_lattice()
-        spectrum = sample_model.spectrum(wavelengths)
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            standardized = sample_model.spectrum(wavelengths)
         # Expect
-        assert np.allclose(spectrum.values, reference.values)
+        assert np.allclose(internally_standardized.values, reference.values)
+        assert np.allclose(standardized.values, reference.values)
 
     def test_spectrum_standardize_inexact_length(self, sample_properties):
         # When
@@ -515,12 +527,15 @@ class TestSampleModel:
         sample_model = SampleModel(lattice=inexact_lattice, sample_properties=sample_properties)
         reference = SampleModel(lattice=exact_lattice, sample_properties=sample_properties).spectrum(wavelengths)
         # Then
-        with pytest.raises(LatticeError, match='Atom site positions do not match the standardized positions'):
-            sample_model.spectrum([1.0, 2.0])
+        with pytest.warns(LatticeWarning, match='The lattice vectors do not match the standardized lattice vectors'):
+            internally_standardized = sample_model.spectrum(wavelengths)
         inexact_lattice.standardize_lattice()
-        spectrum = sample_model.spectrum(wavelengths)
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            standardized = sample_model.spectrum(wavelengths)
         # Expect
-        assert np.allclose(spectrum.values, reference.values)
+        assert np.allclose(internally_standardized.values, reference.values)
+        assert np.allclose(standardized.values, reference.values)
 
     # plot
 

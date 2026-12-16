@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 EasyScience contributors <https://github.com/easyscience>
 # SPDX-License-Identifier: BSD-3-Clause
 
+import warnings
+
 import NCrystal as nc
 import numpy as np
 import pytest
@@ -75,27 +77,21 @@ class TestNCrystalCalculator:
         with pytest.raises(LatticeError, match='at least one atom site'):
             calculator.calculate(np.array([1.0, 2.0]))
 
-    def test_calculate_non_standardized_positions_raises(self, non_standard_hcp_lattice, sample_properties):
+    def test_calculate_non_standardized_lattice_is_standardized_internally(self, non_standard_hcp_lattice, sample_properties):
         # When
+        wavelengths = np.linspace(1.0, 8.0, 81)
         calculator = NCrystalCalculator(lattice=non_standard_hcp_lattice, sample_properties=sample_properties)
-        # Then Expect
-        with (
-            pytest.warns(LatticeWarning, match='do not match the standardized positions'),
-            pytest.raises(nc.NCBadInput, match='Failed to verify crystal structure'),
-        ):
-            calculator.calculate(np.array([1.0, 2.0]))
-
-    def test_calculate_non_standardized_positions_succeeds_after_standardizing(
-        self, non_standard_hcp_lattice, sample_properties
-    ):
-        # When
-        calculator = NCrystalCalculator(lattice=non_standard_hcp_lattice, sample_properties=sample_properties)
+        standard_lattice = hexagonal_close_packed(length_a=3.21, length_c=5.21, atom=Atoms.Mg, debye_temperature=300.0)
+        reference = NCrystalCalculator(lattice=standard_lattice, sample_properties=sample_properties).calculate(wavelengths)
+        with pytest.warns(LatticeWarning, match='do not match the standardized positions'):
+            assert standard_lattice.spacegroup == non_standard_hcp_lattice.spacegroup
         # Then
-        non_standard_hcp_lattice.standardize_lattice()
-        transmission = calculator.calculate(np.array([1.0, 2.0]))
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', category=LatticeWarning)
+            transmission = calculator.calculate(wavelengths)
         # Expect
-        assert np.all(np.isfinite(transmission))
-        assert calculator.scatter.info.structure_info['spacegroup'] == 194
+        assert np.allclose(transmission, reference)
+        assert non_standard_hcp_lattice.atom_sites[0].fract_c.value == 0.0  # The lattice was not standardized
 
     @pytest.mark.parametrize(
         'lattice_factory, expected_structure',

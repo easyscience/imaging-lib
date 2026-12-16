@@ -942,22 +942,20 @@ class Lattice(ModelBase):
         origin_shift = (spacegroup_dataset.origin_shift + 0.5) % 1.0 - 0.5  # Wrap into [-0.5, 0.5) range
         if not np.linalg.norm(origin_shift) < SYMMETRY_TOLERANCE:
             warnings.warn(
-                'Atom site positions do not match the standardized positions for this '
-                "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                "Atom site positions do not match the standardized positions for this lattice's spacegroup.\n"
                 'The atom site positions can be standardized with the `standardize_lattice` method.',
                 LatticeWarning,
             )
         if len(spacegroup_dataset.std_types) != len(self.atom_sites):
             warnings.warn(
                 'The lattice contains a different number of atoms than the standard unit cell for '
-                "this lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                "this lattice's spacegroup.\n"
                 'The atom sites can be standardized with the `standardize_lattice` method.',
                 LatticeWarning,
             )
         if not np.allclose(spacegroup_dataset.std_lattice, np.array(self.lattice_vectors), rtol=0, atol=1e-12):
             warnings.warn(
-                'The lattice vectors do not match the standardized lattice vectors for this '
-                "lattice's spacegroup. The `Lattice` cannot currently be used for calculations.\n"
+                "The lattice vectors do not match the standardized lattice vectors for this lattice's spacegroup.\n"
                 'The lattice vectors can be standardized with the `standardize_lattice` method.',
                 LatticeWarning,
             )
